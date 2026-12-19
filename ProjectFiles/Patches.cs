@@ -1,0 +1,336 @@
+using BepInEx;
+using CUCoreLib.Data;
+using CUCoreLib.Helpers;
+using CUCoreLib.Registries;
+using CUCoreLib.Saving;
+using HarmonyLib;
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+using static UnityEngine.UI.Image;
+
+
+
+namespace ModNamespace
+{
+    internal class Patches
+    {
+        [HarmonyPatch(typeof(ConsoleScript))]
+        internal static class ConsolePatch
+        {
+            [HarmonyPatch(nameof(ConsoleScript.Start))]
+            [HarmonyPostfix]
+            private static void StartPatch()
+            {
+                ConsoleScript.instance.LogToConsole($"Loaded {Plugin.ModName} (v{Plugin.ModVersion})");
+            }
+        }
+
+        [HarmonyPatch(typeof(Item))]
+        internal static class ItemPatch
+        {
+            [HarmonyPatch(nameof(Item.Update))]
+            [HarmonyPrefix]
+            static bool ModCustomItemUpdate(Item __instance)
+            {
+                if (__instance.id == "expielimbliving" && __instance.condition <= 0f)
+                {
+                    Item decayedLimb = CustomInstantiate.InstantiateReturn("expielimbdead", __instance.transform.position, __instance.transform.rotation).GetComponent<Item>();
+
+                    Container parentContainer = __instance.ParentContainer();
+                    InventorySlot slot = null;
+                    if (parentContainer)
+                    {
+                        parentContainer.UnloadItem(__instance);
+                        parentContainer.LoadItem(decayedLimb);
+                    }
+                    else if (__instance.transform.parent && __instance.transform.parent.TryGetComponent<InventorySlot>(out slot))
+                    {
+                        slot.limb.body.DropItem(slot.slot);
+                        slot.limb.body.PickUpItem(decayedLimb, slot.slot, true);
+                    }
+                    UnityEngine.Object.Destroy(__instance.gameObject);
+                    return false;
+                }
+                return true;
+            }
+        }
+
+        [HarmonyPatch(typeof(AmputationMinigame))]
+        internal static class AmputationMinigamePatch
+        {
+            [HarmonyPatch(nameof(AmputationMinigame.Update))]
+            [HarmonyPrefix]
+            static void AmputationMinigamePrefix(AmputationMinigame __instance)
+            {
+                if (__instance.cutProgress >= 1f && !__instance.limb.prostheticInfo.hasProsthetic)
+                {
+                    int limbLength = 0;
+                    bool limbHasNecrosis = false;
+                    foreach (Limb limb in TourniquetScript.GetLowerLimbs(__instance.limb, null))
+                    {
+                        if (!limb.dismembered && !limb.prostheticInfo.hasProsthetic)
+                        {
+                            limbLength++;
+                            if (limb.GetStatus<LimbNecrosisStatus>().hasNecrosed)
+                            {
+                                limbHasNecrosis = true;
+                            }
+                        }
+                    }
+
+                    if (limbLength > 0)
+                    {
+                        if (limbLength == 3)
+                        {
+                            if (limbHasNecrosis)
+                            {
+                                CustomInstantiate.InstantiateReturn("expielimbdead", __instance.limb.transform.position, Quaternion.Euler(0f, 0f, UnityEngine.Random.value * 360f));
+                            }
+                            else
+                            {
+                                CustomInstantiate.InstantiateReturn("expielimbliving", __instance.limb.transform.position, Quaternion.Euler(0f, 0f, UnityEngine.Random.value * 360f));
+                            }
+                        }
+                        else
+                        {
+                            Limb[] lowerLimbs = TourniquetScript.GetLowerLimbs(__instance.limb).ToArray();
+                            for (int i = 0; i < limbLength; i++)
+                            {
+                                CustomInstantiate.InstantiateReturn("experimentflesh", lowerLimbs[i].transform.position, Quaternion.Euler(0f, 0f, UnityEngine.Random.value * 360f));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(Body))]
+        internal static class BodyPatches
+        {
+            [HarmonyPatch(nameof(Body.Update))]
+            [HarmonyPostfix]
+            static void UpdatePostfix(Body __instance)
+            {
+                int numNecroticLimbs = 0;
+                foreach(Limb limb in __instance.limbs)
+                {
+                    if (limb.GetStatus<LimbNecrosisStatus>().hasNecrosed)
+                    {
+                        numNecroticLimbs++;
+                    }
+                }
+
+                Sprite necrosisIcon = AssetLoader.LoadEmbeddedSprite("Images.NecrosisMoodle.png");
+                if (numNecroticLimbs > 2)
+                {
+                    MoodleRegistry.AddMoodle(3, necrosisIcon, "Necrosis", "The necrosis has become all encompassing. Death is imminent, amputate immediately!", true);
+                }
+                else if (numNecroticLimbs > 1)
+                {
+                    MoodleRegistry.AddMoodle(2, necrosisIcon, "Necrosis", "One or more of your limbs has become necrotic. The situation is critical, amputation or an anti-necrotic are urgently needed.");
+                }
+                else if (numNecroticLimbs > 0)
+                {
+                    MoodleRegistry.AddMoodle(1, necrosisIcon, "Necrosis", "One of your limbs has become necrotic. Without an anti-necrotic, infection will quickly spread to surrounding limbs. Amputation recommended.");
+                }
+            }
+            [HarmonyPatch(nameof(Body.Awake))]
+            [HarmonyPostfix]
+            static void AwakePostfix(Body __instance)
+            {
+                foreach(Limb limb in __instance.limbs)
+                {
+                    LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+                    limbCharStatus.limbCharType = __instance.charType;
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(Limb))]
+        internal static class LimbPatches
+        {
+            private class LimbUpdateState
+            {
+                public float boneHealTimerPre;
+                public float bleedAmountPre;
+            }
+
+            [HarmonyPatch(nameof(Limb.Update))]
+            [HarmonyPrefix]
+            static void UpdatePrefix(Limb __instance, out LimbUpdateState __state)
+            {
+                __state = new LimbUpdateState();
+                __state.boneHealTimerPre = __instance.boneHealTimer;
+                __state.bleedAmountPre = __instance.bleedAmount;
+            }
+
+            [HarmonyPatch(nameof(Limb.Update))]
+            [HarmonyPostfix]
+            static void UpdatePostfix(Limb __instance, LimbUpdateState __state)
+            {
+                LimbNecrosisStatus limbNecrosis = __instance.GetStatus<LimbNecrosisStatus>();
+                if (__instance.infectionAmount >= 100f && !__instance.isVital && !__instance.isAbdomen)
+                {
+                    limbNecrosis.hasNecrosed = true;
+                }
+
+                if (limbNecrosis.antiNecroticTime > 0f)
+                {
+                    limbNecrosis.antiNecroticTime -= Time.deltaTime;
+                    limbNecrosis.accumulatedAntiNecroticTime += Time.deltaTime;
+                    if (limbNecrosis.hasNecrosed && limbNecrosis.accumulatedAntiNecroticTime >= 300f)
+                    {
+                        Plugin.limbRemoveNecrosis(__instance);
+                        __instance.infected = true;
+                        __instance.infectionAmount = 90f;
+                        __instance.disinfectionTime += limbNecrosis.antiNecroticTime;
+                    }
+                    if (limbNecrosis.antiNecroticTime <= 0f)
+                    {
+                        limbNecrosis.antiNecroticTime = 0f;
+                        limbNecrosis.accumulatedAntiNecroticTime = 0f;
+                    }
+                }
+
+                if (limbNecrosis.hasNecrosed)
+                {
+                    __instance.infected = false;
+                    __instance.infectionAmount = 0;
+                    __instance.muscleHealth = 0;
+                    __instance.skinHealth = 0;
+                    __instance.pain = 0;
+                    __instance.boneHealTimer = __state.boneHealTimerPre;
+                    if (__instance.bandageSlowAmount == 0f)
+                    {
+                        __instance.bleedAmount = __state.bleedAmountPre;
+                    }
+
+                    if (limbNecrosis.antiNecroticTime == 0)
+                    {
+                        __instance.body.septicShock += 0.5f * Time.deltaTime * WorldGeneration.GetRunSettingFloat("infectionspeed");
+                        foreach (Limb limb in __instance.connectedLimbs)
+                        {
+                            if (!limb.GetStatus<LimbNecrosisStatus>().hasNecrosed)
+                            {
+                                limb.infected = true;
+                                limb.infectionAmount += 1.0f * Time.deltaTime / 60f * WorldGeneration.GetRunSettingFloat("infectionspeed");
+                            }
+                        }
+                        foreach (Limb limb in TourniquetScript.GetLowerLimbs(__instance, null))
+                        {
+                            LimbNecrosisStatus lowerLimbNecrosis = limb.GetStatus<LimbNecrosisStatus>();
+                            if (!lowerLimbNecrosis.hasNecrosed)
+                            {
+                                limb.infected = true;
+                                limb.infectionAmount += 2.0f * Time.deltaTime / 60f * WorldGeneration.GetRunSettingFloat("infectionspeed");
+                                lowerLimbNecrosis.isBelowNecrosed = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            [HarmonyPatch(nameof(Limb.GetInfectionSpeed))]
+            [HarmonyPostfix]
+            static void GetInfectionSpeedPostfix(Limb __instance, ref float __result)
+            {
+                LimbNecrosisStatus limbNecrosis = __instance.GetStatus<LimbNecrosisStatus>();
+                //Override infection regression if an anti-necrotic has been used.
+                if (limbNecrosis.antiNecroticTime > 0f)
+                {
+                    __result = -20f;
+                }
+                //Cancel out any infection speed reduction if below a necrosed limb segment.
+                else if (limbNecrosis.isBelowNecrosed)
+                {
+                    float negativeInfectionRes = __instance.body.curImmunityMult;
+                    if (__instance.disinfectionTime > 0f)
+                    {
+                        negativeInfectionRes -= 1.7f;
+                    }
+                    __result = (__result / negativeInfectionRes) * 5.0f;
+                }
+            }
+
+            [HarmonyPatch(nameof(Limb.Heal))]
+            [HarmonyPostfix]
+            static void HealPostfix(Limb __instance)
+            {
+                Plugin.limbRemoveNecrosis(__instance);
+                if (!__instance.prostheticInfo.hasProsthetic)
+                {
+                    __instance.GetStatus<LimbCharStatus>().limbCharType = __instance.body.charType;
+                }
+            }
+
+            [HarmonyPatch(nameof(Limb.ApplyProstheticValues))]
+            [HarmonyPostfix]
+            static void ApplyProstheticValuesPostfix(Limb __instance, Limb.ProstheticInfo prosthetic)
+            {
+                //Placeholder limb type for now. May change in the future.
+                __instance.GetStatus<LimbCharStatus>().limbCharType = -1;
+            }
+
+            [HarmonyPatch(nameof(Limb.Dismember))]
+            [HarmonyPostfix]
+            static void DismemberPostfix(Limb __instance)
+            {
+                foreach (Limb limb in TourniquetScript.GetLowerLimbs(__instance, null))
+                {
+                    Plugin.limbRemoveNecrosis(limb);
+                    limb.GetStatus<LimbCharStatus>().limbCharType = -1;
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(PlayerCamera))]
+        internal static class PlayerCameraPatches
+        {
+            private class InputHandlingState
+            {
+                public Item mainHandItem;
+            }
+
+            [HarmonyPatch(nameof(PlayerCamera.HandleInput))]
+            [HarmonyPrefix]
+            static void HandleInputPrefix(PlayerCamera __instance, out InputHandlingState __state)
+            {
+                //Block milky from using marksman hotkeys when they shouldn't be able too by dropping the gun.
+                __state = new InputHandlingState();
+                __state.mainHandItem = null;
+                if (__instance.body.charType == 1)
+                {
+                    if ((Input.GetKeyDown(KeyBinds.GetBind("marksmanrack")) || Input.GetKeyDown(KeyBinds.GetBind("marksmanunload"))) && __instance.body.HoldingItem(__instance.body.handSlot))
+                    {
+                        __state.mainHandItem = __instance.body.GetItem(__instance.body.handSlot);
+                        __instance.body.DropItem(__instance.body.handSlot);
+                    }
+                }
+            }
+            [HarmonyPatch(nameof(PlayerCamera.HandleInput))]
+            [HarmonyPostfix]
+            static void HandleInputPostfix(PlayerCamera __instance, InputHandlingState __state)
+            {
+                //Pick the gun back up if it was dropped.
+                if (__state.mainHandItem)
+                {
+                    __instance.body.PickUpItem(__state.mainHandItem, __instance.body.handSlot, true);
+                }
+
+                //Handle the marksman kotkeys based on the limb type of the main hand.
+                if (__instance.body.slots[__instance.body.handSlot].limb.GetStatus<LimbCharStatus>().limbCharType == 1)
+                {
+                    if (Input.GetKeyDown(KeyBinds.GetBind("marksmanrack")))
+                    {
+                        __instance.GunRack();
+                    }
+                    if (Input.GetKeyDown(KeyBinds.GetBind("marksmanunload")))
+                    {
+                        __instance.GunEjectMag();
+                    }
+                }
+            }
+        }
+    }
+}
