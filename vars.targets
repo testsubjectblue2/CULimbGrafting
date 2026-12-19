@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!--Set this to your project's name. This influences the .dll's name -->
-    <ProjectName>First</ProjectName>
+    <ProjectName>CULimbGrafting</ProjectName>
 
     <!--If auto-detection misses your install, set this to your game folder.-->
     <!-- This template targets the full game ("...\steamapps\common\Casualties Unknown"), not the Demo. -->

@@ -198,6 +198,64 @@ namespace ModNamespace
                 },
                 expieLimbDeadSprite
             );
+
+            Sprite milkyLimbLivingSprite = AssetLoader.LoadEmbeddedSprite("Images.MilkyLimbLiving.png");
+            ItemRegistry.Register(
+                "milkylimbliving",
+                new CustomItemInfo
+                {
+                    fullName = "Healthy SAW-03 Limb",
+                    description = "A severed limb from a SAW-03 subject. Amputated recently, necrosis hasn't had time to set in. Could be safely reattached if done quickly.",
+                    category = "custom",
+                    weight = 2.0f,
+                    value = 8,
+                    tags = "cangetwet",
+                    decayMinutes = 10f,
+                    CustomData =
+                    {
+                        ["isDecayed"] = 0f,
+                        ["limbCharType"] = 1f,
+                    },
+                    useAction = (body, item) =>
+                    {
+                        limbToYellowFlesh(body, item);
+                    },
+                    useLimbAction = (limb, item) =>
+                    {
+                        attachFleshLimb(limb, item);
+                    }
+                },
+                milkyLimbLivingSprite
+            );
+
+            Sprite milkyLimbDeadSprite = AssetLoader.LoadEmbeddedSprite("Images.MilkyLimbDead.png");
+            ItemRegistry.Register(
+                "milkylimbdead",
+                new CustomItemInfo
+                {
+                    fullName = "Decayed SAW-03 Limb",
+                    description = "A severed limb from a SAW-03 subject. Heavily decayed and unusable without large amounts of anti-necrotics.",
+                    category = "custom",
+                    weight = 2.0f,
+                    value = 2,
+                    tags = "cangetwet",
+                    decayMinutes = 30f,
+                    CustomData =
+                    {
+                        ["isDecayed"] = 1f,
+                        ["limbCharType"] = 1f,
+                    },
+                    useAction = (body, item) =>
+                    {
+                        limbToYellowFlesh(body, item);
+                    },
+                    useLimbAction = (limb, item) =>
+                    {
+                        attachFleshLimb(limb, item);
+                    }
+                },
+                milkyLimbDeadSprite
+            );
         }
 
         public static void attachFleshLimb(Limb limb, Item item)
@@ -209,7 +267,9 @@ namespace ModNamespace
             }
 
             bool isDecayed = ItemRegistry.GetCustomData(item, "isDecayed", 0f) == 1f;
-            int limbCharType = (int)ItemRegistry.GetCustomData(item, "limbCharType", 0f);
+            //float rawFloat = ItemRegistry.GetCustomData(item, "limbCharType", 0f);
+            int limbCharType = (int)(ItemRegistry.GetCustomData(item, "limbCharType", 0f));
+            //Logger.LogInfo($"rawFloat: {rawFloat}, limbCharType: {limbCharType}");
 
             foreach (Limb connectedLimb in limb.connectedLimbs)
             {
@@ -230,15 +290,14 @@ namespace ModNamespace
 
                     limb.bleedAmount *= 0.5f;
                     limb.pain += 10f;
+                    connectedLimb.Reattach();
                     Sound.Play("gore", limb.body.transform.position, false, true, null, 1f, 1f, false, false);
 
-                    bool isConnectingSegment = true;
                     foreach (Limb lowerLimb in TourniquetScript.GetLowerLimbs(connectedLimb, null))
                     {
-                        lowerLimb.Reattach();
-                        LimbCharStatus lowerLimbCharStatus = limb.GetStatus<LimbCharStatus>();
+                        LimbCharStatus lowerLimbCharStatus = lowerLimb.GetStatus<LimbCharStatus>();
                         lowerLimbCharStatus.limbCharType = limbCharType;
-                        if (isConnectingSegment)
+                        if (lowerLimb == connectedLimb)
                         {
                             lowerLimb.broken = true;
                             lowerLimb.MakeBoneSprite();
@@ -248,7 +307,6 @@ namespace ModNamespace
                             lowerLimb.pain = 15f;
                             lowerLimb.skinHealth -= 30f;
                             lowerLimb.muscleHealth -= 60f;
-                            isConnectingSegment = false;
                         }
                         if (isDecayed)
                         {

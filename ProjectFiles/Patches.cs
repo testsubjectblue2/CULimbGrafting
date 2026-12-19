@@ -253,14 +253,27 @@ namespace ModNamespace
                 }
             }
 
+            //[HarmonyPatch(nameof(Limb.Heal))]
+            //[HarmonyPrefix]
+            //static void HealPrefix(Limb __instance)
+            //{
+            //    if (__instance.dismembered)
+            //    {
+            //        foreach (Limb limb in TourniquetScript.GetLowerLimbs(__instance, null))
+            //        {
+            //            __instance.GetStatus<LimbCharStatus>().limbCharType = __instance.body.charType;
+            //        }
+            //    }
+            //}
             [HarmonyPatch(nameof(Limb.Heal))]
             [HarmonyPostfix]
             static void HealPostfix(Limb __instance)
             {
                 Plugin.limbRemoveNecrosis(__instance);
-                if (!__instance.prostheticInfo.hasProsthetic)
+                LimbCharStatus limbCharStatus = __instance.GetStatus<LimbCharStatus>();
+                if (!__instance.prostheticInfo.hasProsthetic && limbCharStatus.limbCharType == -1)
                 {
-                    __instance.GetStatus<LimbCharStatus>().limbCharType = __instance.body.charType;
+                    limbCharStatus.limbCharType = __instance.body.charType;
                 }
             }
 
