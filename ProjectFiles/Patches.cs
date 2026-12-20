@@ -139,10 +139,13 @@ namespace ModNamespace
             [HarmonyPostfix]
             static void AwakePostfix(Body __instance)
             {
+                int limbIDs = 0;
                 foreach(Limb limb in __instance.limbs)
                 {
                     LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
                     limbCharStatus.limbCharType = __instance.charType;
+                    limbCharStatus.id = limbIDs;
+                    limbIDs++;
                 }
             }
         }
@@ -292,7 +295,9 @@ namespace ModNamespace
                 foreach (Limb limb in TourniquetScript.GetLowerLimbs(__instance, null))
                 {
                     Plugin.limbRemoveNecrosis(limb);
-                    limb.GetStatus<LimbCharStatus>().limbCharType = -1;
+                    LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+                    limbCharStatus.limbCharType = -1;
+                    limb.GetComponent<SpriteRenderer>().sprite = Plugin.charLimbSpriteLookup[limb.body.charType][limbCharStatus.id];
                 }
             }
         }

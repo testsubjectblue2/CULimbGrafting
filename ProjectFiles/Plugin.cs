@@ -10,6 +10,7 @@ using MonoMod.RuntimeDetour;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -32,6 +33,8 @@ namespace ModNamespace
         private readonly Harmony _harmony = new(ModGUID);
         public static Plugin Instance { get; private set; } = null!;
 
+        public static Sprite[][] charLimbSpriteLookup = new Sprite[3][]; 
+
         public void Awake()
         {
             Logger = base.Logger;
@@ -41,11 +44,37 @@ namespace ModNamespace
             Logger.LogInfo($"Plugin {ModName} is loaded!");
 
             //Liquids.Registry["water"].color = Color.red;
+            initializeLookupTables();
 
             registerLiquids();
             registerItems();
             registerLimbIcons();
 
+        }
+
+        private void initializeLookupTables()
+        {
+            for (int i = 0; i < 3; i++) {
+                charLimbSpriteLookup[i] = new Sprite[15];
+            }
+
+            Body tempBody = Utils.Create("Special/Characters/Experiment", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
+            copyCharacterLimbTextures(charLimbSpriteLookup[0], tempBody);
+            UnityEngine.Object.Destroy(tempBody);
+            tempBody = Utils.Create("Special/Characters/Milky", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
+            copyCharacterLimbTextures(charLimbSpriteLookup[1], Utils.Create("Special/Characters/Milky", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>());
+            UnityEngine.Object.Destroy(tempBody);
+            tempBody = Utils.Create("Special/Characters/Dune", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
+            copyCharacterLimbTextures(charLimbSpriteLookup[2], Utils.Create("Special/Characters/Dune", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>());
+            UnityEngine.Object.Destroy(tempBody);
+        }
+
+        private void copyCharacterLimbTextures(Sprite[] array, Body body)
+        {
+            for (int i = 0; i < 15; i++)
+            {
+                array[i] = body.limbs[i].GetComponent<SpriteRenderer>().sprite;
+            }
         }
         private void registerLiquids()
         {
@@ -158,14 +187,8 @@ namespace ModNamespace
                         ["isDecayed"] = 0f,
                         ["limbCharType"] = 0f,
                     },
-                    useAction = (body, item) =>
-                    {
-                        limbToYellowFlesh(body, item);
-                    },
-                    useLimbAction = (limb, item) =>
-                    {
-                        attachFleshLimb(limb, item);
-                    }
+                    useAction = limbToYellowFlesh,
+                    useLimbAction = attachFleshLimb
                 },
                 expieLimbLivingSprite
             );
@@ -187,14 +210,8 @@ namespace ModNamespace
                         ["isDecayed"] = 1f,
                         ["limbCharType"] = 0f,
                     },
-                    useAction = (body, item) =>
-                    {
-                        limbToYellowFlesh(body, item);
-                    },
-                    useLimbAction = (limb, item) =>
-                    {
-                        attachFleshLimb(limb, item);
-                    }
+                    useAction = limbToYellowFlesh,
+                    useLimbAction = attachFleshLimb
                 },
                 expieLimbDeadSprite
             );
@@ -216,14 +233,8 @@ namespace ModNamespace
                         ["isDecayed"] = 0f,
                         ["limbCharType"] = 1f,
                     },
-                    useAction = (body, item) =>
-                    {
-                        limbToYellowFlesh(body, item);
-                    },
-                    useLimbAction = (limb, item) =>
-                    {
-                        attachFleshLimb(limb, item);
-                    }
+                    useAction = limbToYellowFlesh,
+                    useLimbAction = attachFleshLimb
                 },
                 milkyLimbLivingSprite
             );
@@ -245,14 +256,8 @@ namespace ModNamespace
                         ["isDecayed"] = 1f,
                         ["limbCharType"] = 1f,
                     },
-                    useAction = (body, item) =>
-                    {
-                        limbToYellowFlesh(body, item);
-                    },
-                    useLimbAction = (limb, item) =>
-                    {
-                        attachFleshLimb(limb, item);
-                    }
+                    useAction = limbToYellowFlesh,
+                    useLimbAction = attachFleshLimb
                 },
                 milkyLimbDeadSprite
             );
@@ -263,6 +268,17 @@ namespace ModNamespace
             if (!limb.isAbdomen && !limb.isVital)
             {
                 PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisbody"), false);
+                //Just me fucking arround
+                //PlayerCamera.main.body = Utils.Create("Special/Characters/Milky", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
+                //for (int i = 0; i < 15; i++)
+                //{
+                //    limb.body.limbs[i].mat = PlayerCamera.main.body.limbs[i].mat;
+                //    limb.body.limbs[i].gameObject.GetComponent<SpriteRenderer>().sharedMaterial = limb.body.limbs[i].mat;
+                //    if (limb.body.limbs[i].bonusRendererToAffect)
+                //    {
+                //        limb.body.limbs[i].bonusRendererToAffect.sharedMaterial = limb.body.limbs[i].mat;
+                //    }
+                //}
                 return;
             }
 
@@ -270,6 +286,10 @@ namespace ModNamespace
             //float rawFloat = ItemRegistry.GetCustomData(item, "limbCharType", 0f);
             int limbCharType = (int)(ItemRegistry.GetCustomData(item, "limbCharType", 0f));
             //Logger.LogInfo($"rawFloat: {rawFloat}, limbCharType: {limbCharType}");
+
+            //UnityEngine.Object.Destroy(limb.mat);
+            //limb.mat = new Material(limb.mat.shader);
+            //limb.gameObject.GetComponent<SpriteRenderer>().sharedMaterial = new Material(limb.mat.shader);
 
             foreach (Limb connectedLimb in limb.connectedLimbs)
             {
@@ -297,6 +317,8 @@ namespace ModNamespace
                     {
                         LimbCharStatus lowerLimbCharStatus = lowerLimb.GetStatus<LimbCharStatus>();
                         lowerLimbCharStatus.limbCharType = limbCharType;
+                        lowerLimb.GetComponent<SpriteRenderer>().sprite = charLimbSpriteLookup[limbCharType][lowerLimbCharStatus.id];
+
                         if (lowerLimb == connectedLimb)
                         {
                             lowerLimb.broken = true;
@@ -373,5 +395,6 @@ public sealed class LimbNecrosisStatus : LimbStatus
 [StatusOptions(Key = "com.testsubjectblue2.limbcharstatus")]
 public sealed class LimbCharStatus : LimbStatus
 {
+    public int id;
     public int limbCharType;
 }
