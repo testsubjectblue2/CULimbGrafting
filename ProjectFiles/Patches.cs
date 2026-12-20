@@ -33,9 +33,10 @@ namespace ModNamespace
             [HarmonyPrefix]
             static bool ModCustomItemUpdate(Item __instance)
             {
-                if (__instance.id == "expielimbliving" && __instance.condition <= 0f)
+                float isDecayed = ItemRegistry.GetCustomData(__instance, "isDecayed", 100f);
+                if (isDecayed == 0 && __instance.condition <= 0f)
                 {
-                    Item decayedLimb = CustomInstantiate.InstantiateReturn("expielimbdead", __instance.transform.position, __instance.transform.rotation).GetComponent<Item>();
+                    Item decayedLimb = CustomInstantiate.InstantiateReturn(__instance.id + "dead", __instance.transform.position, __instance.transform.rotation).GetComponent<Item>();
 
                     Container parentContainer = __instance.ParentContainer();
                     InventorySlot slot = null;
@@ -122,18 +123,22 @@ namespace ModNamespace
                 }
 
                 Sprite necrosisIcon = AssetLoader.LoadEmbeddedSprite("Images.NecrosisMoodle.png");
-                if (numNecroticLimbs > 2)
+                if (numNecroticLimbs > 0)
                 {
-                    MoodleRegistry.AddMoodle(3, necrosisIcon, "Necrosis", "The necrosis has become all encompassing. Death is imminent, amputate immediately!", true);
+                    MoodleRegistry.AddMoodle(3, necrosisIcon, "Necrosis", "One or more of your limbs has become necrotic. The situation is critical, amputate immediately!", true);
                 }
-                else if (numNecroticLimbs > 1)
-                {
-                    MoodleRegistry.AddMoodle(2, necrosisIcon, "Necrosis", "One or more of your limbs has become necrotic. The situation is critical, amputation or an anti-necrotic are urgently needed.");
-                }
-                else if (numNecroticLimbs > 0)
-                {
-                    MoodleRegistry.AddMoodle(1, necrosisIcon, "Necrosis", "One of your limbs has become necrotic. Without an anti-necrotic, infection will quickly spread to surrounding limbs. Amputation recommended.");
-                }
+                //if (numNecroticLimbs > 2)
+                //{
+                //    MoodleRegistry.AddMoodle(3, necrosisIcon, "Necrosis", "The necrosis has become all encompassing. Death is imminent, amputate immediately!", true);
+                //}
+                //else if (numNecroticLimbs > 1)
+                //{
+                //    MoodleRegistry.AddMoodle(2, necrosisIcon, "Necrosis", "One or more of your limbs has become necrotic. The situation is critical, amputation or an anti-necrotic are urgently needed.");
+                //}
+                //else if (numNecroticLimbs > 0)
+                //{
+                //    MoodleRegistry.AddMoodle(1, necrosisIcon, "Necrosis", "One of your limbs has become necrotic. Without an anti-necrotic, infection will quickly spread to surrounding limbs. Amputation recommended.");
+                //}
             }
             [HarmonyPatch(nameof(Body.Awake))]
             [HarmonyPostfix]

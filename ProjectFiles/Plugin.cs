@@ -59,17 +59,17 @@ namespace ModNamespace
             }
 
             Body tempBody = Utils.Create("Special/Characters/Experiment", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
-            copyCharacterLimbTextures(charLimbSpriteLookup[0], tempBody);
+            copyCharacterLimbSprites(charLimbSpriteLookup[0], tempBody);
             UnityEngine.Object.Destroy(tempBody);
             tempBody = Utils.Create("Special/Characters/Milky", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
-            copyCharacterLimbTextures(charLimbSpriteLookup[1], Utils.Create("Special/Characters/Milky", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>());
+            copyCharacterLimbSprites(charLimbSpriteLookup[1], tempBody);
             UnityEngine.Object.Destroy(tempBody);
             tempBody = Utils.Create("Special/Characters/Dune", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
-            copyCharacterLimbTextures(charLimbSpriteLookup[2], Utils.Create("Special/Characters/Dune", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>());
+            copyCharacterLimbSprites(charLimbSpriteLookup[2], tempBody);
             UnityEngine.Object.Destroy(tempBody);
         }
 
-        private void copyCharacterLimbTextures(Sprite[] array, Body body)
+        private void copyCharacterLimbSprites(Sprite[] array, Body body)
         {
             for (int i = 0; i < 15; i++)
             {
@@ -172,7 +172,7 @@ namespace ModNamespace
 
             Sprite expieLimbLivingSprite = AssetLoader.LoadEmbeddedSprite("Images.ExpieLimbLiving.png");
             ItemRegistry.Register(
-                "expielimbliving",
+                "expielimb",
                 new CustomItemInfo
                 {
                     fullName = "Healthy SAW-01 Limb",
@@ -218,7 +218,7 @@ namespace ModNamespace
 
             Sprite milkyLimbLivingSprite = AssetLoader.LoadEmbeddedSprite("Images.MilkyLimbLiving.png");
             ItemRegistry.Register(
-                "milkylimbliving",
+                "milkylimb",
                 new CustomItemInfo
                 {
                     fullName = "Healthy SAW-03 Limb",
@@ -261,6 +261,52 @@ namespace ModNamespace
                 },
                 milkyLimbDeadSprite
             );
+
+            Sprite duneLimbLivingSprite = AssetLoader.LoadEmbeddedSprite("Images.DuneLimbLiving.png");
+            ItemRegistry.Register(
+                "dunelimb",
+                new CustomItemInfo
+                {
+                    fullName = "Healthy SAW-12 Limb",
+                    description = "A severed limb from a SAW-12 subject. Amputated recently, necrosis hasn't had time to set in. Could be safely reattached if done quickly.",
+                    category = "custom",
+                    weight = 2.0f,
+                    value = 8,
+                    tags = "cangetwet",
+                    decayMinutes = 10f,
+                    CustomData =
+                    {
+                        ["isDecayed"] = 0f,
+                        ["limbCharType"] = 2f,
+                    },
+                    useAction = limbToYellowFlesh,
+                    useLimbAction = attachFleshLimb
+                },
+                duneLimbLivingSprite
+            );
+
+            Sprite duneLimbDeadSprite = AssetLoader.LoadEmbeddedSprite("Images.DuneLimbDead.png");
+            ItemRegistry.Register(
+                "dunelimbdead",
+                new CustomItemInfo
+                {
+                    fullName = "Decayed SAW-12 Limb",
+                    description = "A severed limb from a SAW-12 subject. Heavily decayed and unusable without large amounts of anti-necrotics.",
+                    category = "custom",
+                    weight = 2.0f,
+                    value = 2,
+                    tags = "cangetwet",
+                    decayMinutes = 30f,
+                    CustomData =
+                    {
+                        ["isDecayed"] = 1f,
+                        ["limbCharType"] = 2f,
+                    },
+                    useAction = limbToYellowFlesh,
+                    useLimbAction = attachFleshLimb
+                },
+                duneLimbDeadSprite
+            );
         }
 
         public static void attachFleshLimb(Limb limb, Item item)
@@ -283,13 +329,7 @@ namespace ModNamespace
             }
 
             bool isDecayed = ItemRegistry.GetCustomData(item, "isDecayed", 0f) == 1f;
-            //float rawFloat = ItemRegistry.GetCustomData(item, "limbCharType", 0f);
             int limbCharType = (int)(ItemRegistry.GetCustomData(item, "limbCharType", 0f));
-            //Logger.LogInfo($"rawFloat: {rawFloat}, limbCharType: {limbCharType}");
-
-            //UnityEngine.Object.Destroy(limb.mat);
-            //limb.mat = new Material(limb.mat.shader);
-            //limb.gameObject.GetComponent<SpriteRenderer>().sharedMaterial = new Material(limb.mat.shader);
 
             foreach (Limb connectedLimb in limb.connectedLimbs)
             {
