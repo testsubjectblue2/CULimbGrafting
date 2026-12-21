@@ -11,7 +11,7 @@ using static UnityEngine.UI.Image;
 
 
 
-namespace ModNamespace
+namespace CULimbGrafting
 {
     internal class Patches
     {
@@ -144,14 +144,63 @@ namespace ModNamespace
             [HarmonyPostfix]
             static void AwakePostfix(Body __instance)
             {
+                //Plugin.Logger.LogInfo($"Insulation for character {__instance.charType}: {__instance.GetTotalInsulation()}");
                 int limbIDs = 0;
                 foreach(Limb limb in __instance.limbs)
                 {
-                    LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
-                    limbCharStatus.limbCharType = __instance.charType;
-                    limbCharStatus.id = limbIDs;
+                    LimbUtilities.limbApplyCharacterStats(limb, limb.body.charType, false);
+                    limb.GetStatus<LimbCharStatus>().id = limbIDs;
                     limbIDs++;
                 }
+            }
+
+            [HarmonyPatch(nameof(Body.HandlePeriodicChecks))]
+            [HarmonyPrefix]
+            private static void HandlePeriodicChecksPrefix(Body __instance, out float __state)
+            {
+                __state = __instance.halfSecondCheckTime + Time.unscaledDeltaTime;
+            }
+            [HarmonyPatch(nameof(Body.HandlePeriodicChecks))]
+            [HarmonyPostfix]
+            private static void HandlePeriodicChecksPostfix(Body __instance, float __state)
+            {
+                if (__state > 0.5f)
+                {
+                    //Plugin.Logger.LogInfo($"Bonus movement before: {__instance.bonusMovement}");
+                    foreach (Limb limb in __instance.limbs)
+                    {
+                        //float encumberancePre = __instance.maxEncumberance;
+                        if (!limb.dismembered && !limb.prostheticInfo.hasProsthetic)
+                        {
+                            LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+                            __instance.bonusMovement += limbCharStatus.bonusMobility;
+                            __instance.bonusStrength += limbCharStatus.bonusStrength;
+                            __instance.maxEncumberance += limbCharStatus.bonusEncumberance;
+                        }
+                    }
+                    __instance.overEncumberance = Mathf.Clamp01(__instance.totalEncumberance / __instance.maxEncumberance - 1f);
+                    //Plugin.Logger.LogInfo($"Bonus movement after: {__instance.bonusMovement}");
+                }
+            }
+
+            [HarmonyPatch(nameof(Body.GetTotalInsulation))]
+            [HarmonyPostfix]
+            private static void GetTotalInsulationPostfix(Body __instance, ref float __result)
+            {
+                //Plugin.Logger.LogInfo($"Insulation before: {__result}");
+                if (__instance.charType == 2)
+                {
+                    __result += 0.5f;
+                }
+                foreach (Limb limb in __instance.limbs)
+                {
+                    if (!limb.dismembered && !limb.prostheticInfo.hasProsthetic)
+                    {
+                        LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+                        __result += limbCharStatus.insulation;
+                    }
+                }
+                //Plugin.Logger.LogInfo($"Insulation after: {__result}");
             }
         }
 
@@ -189,7 +238,7 @@ namespace ModNamespace
                     limbNecrosis.accumulatedAntiNecroticTime += Time.deltaTime;
                     if (limbNecrosis.hasNecrosed && limbNecrosis.accumulatedAntiNecroticTime >= 300f)
                     {
-                        Plugin.limbRemoveNecrosis(__instance);
+                        LimbUtilities.limbRemoveNecrosis(__instance);
                         __instance.infected = true;
                         __instance.infectionAmount = 90f;
                         __instance.disinfectionTime += limbNecrosis.antiNecroticTime;
@@ -261,23 +310,26 @@ namespace ModNamespace
                 }
             }
 
-            //[HarmonyPatch(nameof(Limb.Heal))]
-            //[HarmonyPrefix]
-            //static void HealPrefix(Limb __instance)
-            //{
-            //    if (__instance.dismembered)
-            //    {
-            //        foreach (Limb limb in TourniquetScript.GetLowerLimbs(__instance, null))
-            //        {
-            //            __instance.GetStatus<LimbCharStatus>().limbCharType = __instance.body.charType;
-            //        }
-            //    }
-            //}
+            [HarmonyPatch(nameof(Limb.totalForce), MethodType.Getter)]
+            [HarmonyPostfix]
+            private static void GetTotalForcePostfix(Limb __instance, ref float __result)
+            {
+                LimbCharStatus limbCharStatus = __instance.GetStatus<LimbCharStatus>();
+                if (__instance.isLegLimb)
+                {
+                    __result *= (1f + limbCharStatus.bonusMobility);
+                }
+                else
+                {
+                    __result *= (1f + limbCharStatus.bonusStrength);
+                }
+            }
+
             [HarmonyPatch(nameof(Limb.Heal))]
             [HarmonyPostfix]
             static void HealPostfix(Limb __instance)
             {
-                Plugin.limbRemoveNecrosis(__instance);
+                LimbUtilities.limbRemoveNecrosis(__instance);
                 LimbCharStatus limbCharStatus = __instance.GetStatus<LimbCharStatus>();
                 if (!__instance.prostheticInfo.hasProsthetic && limbCharStatus.limbCharType == -1)
                 {
@@ -299,11 +351,25 @@ namespace ModNamespace
             {
                 foreach (Limb limb in TourniquetScript.GetLowerLimbs(__instance, null))
                 {
-                    Plugin.limbRemoveNecrosis(limb);
+                    LimbUtilities.limbRemoveNecrosis(limb);
                     LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
                     limbCharStatus.limbCharType = -1;
-                    limb.GetComponent<SpriteRenderer>().sprite = Plugin.charLimbSpriteLookup[limb.body.charType][limbCharStatus.id];
+                    limb.GetComponent<SpriteRenderer>().sprite = LimbUtilities.charLimbSpriteLookup[limb.body.charType][limbCharStatus.id];
                 }
+            }
+
+            [HarmonyPatch(nameof(Limb.GetArmorReduction))]
+            [HarmonyPostfix]
+            static void GetArmorReductionPostfix(Limb __instance, ref float __result)
+            {
+                LimbCharStatus limbCharStatus = __instance.GetStatus<LimbCharStatus>();
+
+                //Cancel out Dune's inherent armor bonus
+                __result -= __instance.body.bonusLimbProtection;
+
+                //Add the limb's bonus armor
+                __result += limbCharStatus.armor;
+
             }
         }
 

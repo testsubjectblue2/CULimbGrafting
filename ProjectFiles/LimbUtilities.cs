@@ -1,0 +1,261 @@
+using BepInEx;
+using CUCoreLib.Data;
+using CUCoreLib.Helpers;
+using CUCoreLib.Registries;
+using UnityEngine;
+
+namespace CULimbGrafting
+{
+    public class LimbUtilities
+    {
+        public static Sprite[][] charLimbSpriteLookup = new Sprite[3][];
+        public static void attachFleshLimb(Limb limb, Item item)
+        {
+            if (!limb.isAbdomen && !limb.isVital)
+            {
+                PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisbody"), false);
+                //Just me fucking arround
+                //PlayerCamera.main.body = Utils.Create("Special/Characters/Milky", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
+                //for (int i = 0; i < 15; i++)
+                //{
+                //    limb.body.limbs[i].mat = PlayerCamera.main.body.limbs[i].mat;
+                //    limb.body.limbs[i].gameObject.GetComponent<SpriteRenderer>().sharedMaterial = limb.body.limbs[i].mat;
+                //    if (limb.body.limbs[i].bonusRendererToAffect)
+                //    {
+                //        limb.body.limbs[i].bonusRendererToAffect.sharedMaterial = limb.body.limbs[i].mat;
+                //    }
+                //}
+                return;
+            }
+
+            bool isDecayed = ItemRegistry.GetCustomData(item, "isDecayed", 0f) == 1f;
+            int limbCharType = (int)(ItemRegistry.GetCustomData(item, "limbCharType", 0f));
+
+            foreach (Limb connectedLimb in limb.connectedLimbs)
+            {
+                if (connectedLimb.dismembered)
+                {
+                    limb.body.DoGoreSound();
+
+                    int requiredInt = 6;
+                    if (limb.body.skills.INT < requiredInt && UnityEngine.Random.value > (float)limb.body.skills.INT / (float)requiredInt * 0.4f)
+                    {
+                        limb.skinHealth -= 8f;
+                        limb.muscleHealth -= 5f;
+                        limb.pain += 10f;
+                        limb.bleedAmount += 2f;
+                        PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisfail").Replace("<>", requiredInt.ToString()), false);
+                        return;
+                    }
+
+                    limb.bleedAmount *= 0.5f;
+                    limb.pain += 10f;
+                    connectedLimb.Reattach();
+                    Sound.Play("gore", limb.body.transform.position, false, true, null, 1f, 1f, false, false);
+
+                    foreach (Limb lowerLimb in TourniquetScript.GetLowerLimbs(connectedLimb, null))
+                    {
+                        limbApplyCharacterStats(lowerLimb, limbCharType);
+
+                        if (lowerLimb == connectedLimb)
+                        {
+                            lowerLimb.broken = true;
+                            lowerLimb.MakeBoneSprite();
+                            Sound.Play("BoneBreak" + UnityEngine.Random.Range(1, 4), limb.body.transform.position);
+                            lowerLimb.boneHealTimer = 100f;
+                            lowerLimb.bleedAmount += 12f;
+                            lowerLimb.pain = 15f;
+                            lowerLimb.skinHealth -= 30f;
+                            lowerLimb.muscleHealth -= 60f;
+                        }
+                        if (isDecayed)
+                        {
+                            lowerLimb.skinHealth = 0;
+                            lowerLimb.muscleHealth = 0;
+                            lowerLimb.infected = true;
+                            lowerLimb.infectionAmount = 100f;
+                            lowerLimb.GetStatus<LimbNecrosisStatus>().hasNecrosed = true;
+                        }
+                    }
+                    UnityEngine.Object.Destroy(item.gameObject);
+                    return;
+                }
+            }
+            if (limb.isVital)
+            {
+                PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisarm"), false);
+                return;
+            }
+            PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisleg"), false);
+        }
+
+        public static void limbToYellowFlesh(Body body, Item item)
+        {
+            bool isDecayed = ItemRegistry.GetCustomData(item, "isDecayed", 0f) == 1f;
+            body.DropItem(item);
+            Sound.Play("gore", body.transform.position, false, true, null, 1f, 1f, false, false);
+            for (int i = 0; i < 3; i++)
+            {
+                Item newYellowFlesh = CustomInstantiate.InstantiateReturn("experimentflesh", item.transform.position, item.transform.rotation).GetComponent<Item>();
+                newYellowFlesh.condition = UnityEngine.Random.Range(0.55f, 1f);
+                if (isDecayed)
+                {
+                    newYellowFlesh.condition -= 0.5f;
+                }
+                body.AutoPickUpItem(newYellowFlesh);
+            }
+            UnityEngine.Object.Destroy(item.gameObject);
+        }
+
+        public static void limbRemoveNecrosis(Limb limb)
+        {
+            LimbNecrosisStatus limbNecrosis = limb.GetStatus<LimbNecrosisStatus>();
+            limbNecrosis.hasNecrosed = false;
+            limbNecrosis.accumulatedAntiNecroticTime = 0f;
+            limbNecrosis.isBelowNecrosed = false;
+            foreach (Limb lowerLimb in TourniquetScript.GetLowerLimbs(limb, null))
+            {
+                LimbNecrosisStatus lowerLimbStatus = lowerLimb.GetStatus<LimbNecrosisStatus>();
+                lowerLimbStatus.isBelowNecrosed = false;
+            }
+        }
+
+        public static void limbApplyCharacterStats(Limb limb, int charType, bool applySprite = true)
+        {
+            if (applySprite)
+            {
+                if (charType >= 0)
+                {
+                    limb.GetComponent<SpriteRenderer>().sprite = charLimbSpriteLookup[charType][limb.GetStatus<LimbCharStatus>().id];
+                }
+                else
+                {
+                    limb.GetComponent<SpriteRenderer>().sprite = charLimbSpriteLookup[limb.body.charType][limb.GetStatus<LimbCharStatus>().id];
+                }
+            }
+
+            switch (charType)
+            {
+                //Amputated or prosthetic
+                case -1:
+                    limbApplyProstheticStats(limb);
+                    break;
+
+                case 0:
+                    limbApplyExpieStats(limb);
+                    break;
+                case 1:
+                    limbApplyMilkyStats(limb);
+                    break;
+                case 2:
+                    limbApplyDuneStats(limb);
+                    break;
+            }
+        }
+
+        private static void limbApplyExpieStats(Limb limb)
+        {
+            LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+            limbCharStatus.limbCharType = 0;
+            limbCharStatus.armor = 0f;
+            limbCharStatus.insulation = 0f;
+            limbCharStatus.bonusStrength = 0f;
+            limbCharStatus.bonusMobility = 0f;
+            limbCharStatus.bonusEncumberance = 0f;
+        }
+
+        private static void limbApplyMilkyStats(Limb limb)
+        {
+            LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+            limbCharStatus.limbCharType = 1;
+            limbCharStatus.armor = 0f;
+            limbCharStatus.insulation = 0.01f;
+            if (!limb.isLegLimb && !limb.isAbdomen && !limb.isVital)
+            {
+                limbCharStatus.bonusStrength = -0.1f;
+            }
+            else
+            {
+                limbCharStatus.bonusStrength = 0f;
+            }
+            if (limb.isLegLimb && !limb.isAbdomen)
+            {
+                limbCharStatus.bonusMobility = 0.15f;
+            }
+            else
+            {
+                limbCharStatus.bonusMobility = 0f;
+            }
+            if (limb.body.charType != 1 && limb.isLegLimb)
+            {
+                limbCharStatus.bonusEncumberance = -0.083333f;
+            }
+            else
+            {
+                limbCharStatus.bonusEncumberance = 0f;
+            }
+        }
+
+        private static void limbApplyDuneStats(Limb limb)
+        {
+            LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+            limbCharStatus.limbCharType = 2;
+            limbCharStatus.armor = 0.2f;
+            limbCharStatus.insulation = -0.03333333f;
+            if (!limb.isLegLimb && !limb.isAbdomen && !limb.isVital)
+            {
+                limbCharStatus.bonusStrength = 0.5f;
+            }
+            else
+            {
+                limbCharStatus.bonusStrength = 0f;
+            }
+            if (limb.body.charType != 2 && limb.isLegLimb && !limb.isAbdomen)
+            {
+                limbCharStatus.bonusMobility = -0.05f;
+            }
+            else
+            {
+                limbCharStatus.bonusMobility = 0f;
+            }
+            if (limb.isLegLimb)
+            {
+                limbCharStatus.bonusEncumberance = 0.083333f;
+            }
+            else
+            {
+                limbCharStatus.bonusEncumberance = 0f;
+            }
+        }
+
+        private static void limbApplyProstheticStats(Limb limb)
+        {
+            LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+            limbCharStatus.limbCharType = -1;
+            limbCharStatus.armor = 0f;
+            limbCharStatus.insulation = -0.01f;
+            limbCharStatus.bonusStrength = 0f;
+            limbCharStatus.bonusMobility = 0f;
+            limbCharStatus.bonusEncumberance = 0f;
+        }
+    }
+    [StatusOptions(Key = "com.testsubjectblue2.limbnecrosisstatus")]
+    public sealed class LimbNecrosisStatus : LimbStatus
+    {
+        public bool hasNecrosed;
+        public bool isBelowNecrosed;
+        public float antiNecroticTime;
+        public float accumulatedAntiNecroticTime;
+    }
+    [StatusOptions(Key = "com.testsubjectblue2.limbcharstatus")]
+    public sealed class LimbCharStatus : LimbStatus
+    {
+        public int id;
+        public int limbCharType;
+        public float armor;
+        public float insulation;
+        public float bonusStrength;
+        public float bonusMobility;
+        public float bonusEncumberance;
+    }
+}

@@ -19,7 +19,7 @@ using static Limb;
 
 
 
-namespace ModNamespace
+namespace CULimbGrafting
 {
     [BepInPlugin(ModGUID, ModName, ModVersion)]
     [BepInDependency("net.cucorelib", BepInDependency.DependencyFlags.HardDependency)] 
@@ -32,8 +32,6 @@ namespace ModNamespace
         internal static new ManualLogSource Logger;
         private readonly Harmony _harmony = new(ModGUID);
         public static Plugin Instance { get; private set; } = null!;
-
-        public static Sprite[][] charLimbSpriteLookup = new Sprite[3][]; 
 
         public void Awake()
         {
@@ -55,17 +53,17 @@ namespace ModNamespace
         private void initializeLookupTables()
         {
             for (int i = 0; i < 3; i++) {
-                charLimbSpriteLookup[i] = new Sprite[15];
+                LimbUtilities.charLimbSpriteLookup[i] = new Sprite[15];
             }
 
             Body tempBody = Utils.Create("Special/Characters/Experiment", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
-            copyCharacterLimbSprites(charLimbSpriteLookup[0], tempBody);
+            copyCharacterLimbSprites(LimbUtilities.charLimbSpriteLookup[0], tempBody);
             UnityEngine.Object.Destroy(tempBody);
             tempBody = Utils.Create("Special/Characters/Milky", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
-            copyCharacterLimbSprites(charLimbSpriteLookup[1], tempBody);
+            copyCharacterLimbSprites(LimbUtilities.charLimbSpriteLookup[1], tempBody);
             UnityEngine.Object.Destroy(tempBody);
             tempBody = Utils.Create("Special/Characters/Dune", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
-            copyCharacterLimbSprites(charLimbSpriteLookup[2], tempBody);
+            copyCharacterLimbSprites(LimbUtilities.charLimbSpriteLookup[2], tempBody);
             UnityEngine.Object.Destroy(tempBody);
         }
 
@@ -187,8 +185,8 @@ namespace ModNamespace
                         ["isDecayed"] = 0f,
                         ["limbCharType"] = 0f,
                     },
-                    useAction = limbToYellowFlesh,
-                    useLimbAction = attachFleshLimb
+                    useAction = LimbUtilities.limbToYellowFlesh,
+                    useLimbAction = LimbUtilities.attachFleshLimb
                 },
                 expieLimbLivingSprite
             );
@@ -210,8 +208,8 @@ namespace ModNamespace
                         ["isDecayed"] = 1f,
                         ["limbCharType"] = 0f,
                     },
-                    useAction = limbToYellowFlesh,
-                    useLimbAction = attachFleshLimb
+                    useAction = LimbUtilities.limbToYellowFlesh,
+                    useLimbAction = LimbUtilities.attachFleshLimb
                 },
                 expieLimbDeadSprite
             );
@@ -233,8 +231,8 @@ namespace ModNamespace
                         ["isDecayed"] = 0f,
                         ["limbCharType"] = 1f,
                     },
-                    useAction = limbToYellowFlesh,
-                    useLimbAction = attachFleshLimb
+                    useAction = LimbUtilities.limbToYellowFlesh,
+                    useLimbAction = LimbUtilities.attachFleshLimb
                 },
                 milkyLimbLivingSprite
             );
@@ -256,8 +254,8 @@ namespace ModNamespace
                         ["isDecayed"] = 1f,
                         ["limbCharType"] = 1f,
                     },
-                    useAction = limbToYellowFlesh,
-                    useLimbAction = attachFleshLimb
+                    useAction = LimbUtilities.limbToYellowFlesh,
+                    useLimbAction = LimbUtilities.attachFleshLimb
                 },
                 milkyLimbDeadSprite
             );
@@ -279,8 +277,8 @@ namespace ModNamespace
                         ["isDecayed"] = 0f,
                         ["limbCharType"] = 2f,
                     },
-                    useAction = limbToYellowFlesh,
-                    useLimbAction = attachFleshLimb
+                    useAction = LimbUtilities.limbToYellowFlesh,
+                    useLimbAction = LimbUtilities.attachFleshLimb
                 },
                 duneLimbLivingSprite
             );
@@ -302,139 +300,11 @@ namespace ModNamespace
                         ["isDecayed"] = 1f,
                         ["limbCharType"] = 2f,
                     },
-                    useAction = limbToYellowFlesh,
-                    useLimbAction = attachFleshLimb
+                    useAction = LimbUtilities.limbToYellowFlesh,
+                    useLimbAction = LimbUtilities.attachFleshLimb
                 },
                 duneLimbDeadSprite
             );
         }
-
-        public static void attachFleshLimb(Limb limb, Item item)
-        {
-            if (!limb.isAbdomen && !limb.isVital)
-            {
-                PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisbody"), false);
-                //Just me fucking arround
-                //PlayerCamera.main.body = Utils.Create("Special/Characters/Milky", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
-                //for (int i = 0; i < 15; i++)
-                //{
-                //    limb.body.limbs[i].mat = PlayerCamera.main.body.limbs[i].mat;
-                //    limb.body.limbs[i].gameObject.GetComponent<SpriteRenderer>().sharedMaterial = limb.body.limbs[i].mat;
-                //    if (limb.body.limbs[i].bonusRendererToAffect)
-                //    {
-                //        limb.body.limbs[i].bonusRendererToAffect.sharedMaterial = limb.body.limbs[i].mat;
-                //    }
-                //}
-                return;
-            }
-
-            bool isDecayed = ItemRegistry.GetCustomData(item, "isDecayed", 0f) == 1f;
-            int limbCharType = (int)(ItemRegistry.GetCustomData(item, "limbCharType", 0f));
-
-            foreach (Limb connectedLimb in limb.connectedLimbs)
-            {
-                if (connectedLimb.dismembered)
-                {
-                    limb.body.DoGoreSound();
-
-                    int requiredInt = 6;
-                    if (limb.body.skills.INT < requiredInt && UnityEngine.Random.value > (float)limb.body.skills.INT / (float)requiredInt * 0.4f)
-                    {
-                        limb.skinHealth -= 8f;
-                        limb.muscleHealth -= 5f;
-                        limb.pain += 10f;
-                        limb.bleedAmount += 2f;
-                        PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisfail").Replace("<>", requiredInt.ToString()), false);
-                        return;
-                    }
-
-                    limb.bleedAmount *= 0.5f;
-                    limb.pain += 10f;
-                    connectedLimb.Reattach();
-                    Sound.Play("gore", limb.body.transform.position, false, true, null, 1f, 1f, false, false);
-
-                    foreach (Limb lowerLimb in TourniquetScript.GetLowerLimbs(connectedLimb, null))
-                    {
-                        LimbCharStatus lowerLimbCharStatus = lowerLimb.GetStatus<LimbCharStatus>();
-                        lowerLimbCharStatus.limbCharType = limbCharType;
-                        lowerLimb.GetComponent<SpriteRenderer>().sprite = charLimbSpriteLookup[limbCharType][lowerLimbCharStatus.id];
-
-                        if (lowerLimb == connectedLimb)
-                        {
-                            lowerLimb.broken = true;
-                            lowerLimb.MakeBoneSprite();
-                            Sound.Play("BoneBreak" + UnityEngine.Random.Range(1, 4), limb.body.transform.position);
-                            lowerLimb.boneHealTimer = 100f;
-                            lowerLimb.bleedAmount += 12f;
-                            lowerLimb.pain = 15f;
-                            lowerLimb.skinHealth -= 30f;
-                            lowerLimb.muscleHealth -= 60f;
-                        }
-                        if (isDecayed)
-                        {
-                            lowerLimb.skinHealth = 0;
-                            lowerLimb.muscleHealth = 0;
-                            lowerLimb.infected = true;
-                            lowerLimb.infectionAmount = 100f;
-                            lowerLimb.GetStatus<LimbNecrosisStatus>().hasNecrosed = true;
-                        }
-                    }
-                    UnityEngine.Object.Destroy(item.gameObject);
-                    return;
-                }
-            }
-            if (limb.isVital)
-            {
-                PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisarm"), false);
-                return;
-            }
-            PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisleg"), false);
-        }
-
-        public static void limbToYellowFlesh(Body body, Item item)
-        {
-            bool isDecayed = ItemRegistry.GetCustomData(item, "isDecayed", 0f) == 1f;
-            body.DropItem(item);
-            Sound.Play("gore", body.transform.position, false, true, null, 1f, 1f, false, false);
-            for (int i = 0; i < 3; i++)
-            {
-                Item newYellowFlesh = CustomInstantiate.InstantiateReturn("experimentflesh", item.transform.position, item.transform.rotation).GetComponent<Item>();
-                newYellowFlesh.condition = UnityEngine.Random.Range(0.55f, 1f);
-                if (isDecayed)
-                {
-                    newYellowFlesh.condition -= 0.5f;
-                }
-                body.AutoPickUpItem(newYellowFlesh);
-            }
-            UnityEngine.Object.Destroy(item.gameObject);
-        }
-
-        public static void limbRemoveNecrosis(Limb limb)
-        {
-            LimbNecrosisStatus limbNecrosis = limb.GetStatus<LimbNecrosisStatus>();
-            limbNecrosis.hasNecrosed = false;
-            limbNecrosis.accumulatedAntiNecroticTime = 0f;
-            limbNecrosis.isBelowNecrosed = false;
-            foreach (Limb lowerLimb in TourniquetScript.GetLowerLimbs(limb, null))
-            {
-                LimbNecrosisStatus lowerLimbStatus = lowerLimb.GetStatus<LimbNecrosisStatus>();
-                lowerLimbStatus.isBelowNecrosed = false;
-            }
-        }
     }
-}
-
-[StatusOptions(Key = "com.testsubjectblue2.limbnecrosisstatus")]
-public sealed class LimbNecrosisStatus : LimbStatus
-{
-    public bool hasNecrosed;
-    public bool isBelowNecrosed;
-    public float antiNecroticTime;
-    public float accumulatedAntiNecroticTime;
-}
-[StatusOptions(Key = "com.testsubjectblue2.limbcharstatus")]
-public sealed class LimbCharStatus : LimbStatus
-{
-    public int id;
-    public int limbCharType;
 }
