@@ -307,4 +307,10 @@ namespace CULimbGrafting
             );
         }
     }
+
+    public sealed class BodyBloodStatus : BodyStatus
+    {
+        public float prevBloodVolume;
+        public float bloodScaleBase;
+    }
 }

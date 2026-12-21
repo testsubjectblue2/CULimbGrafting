@@ -68,6 +68,11 @@ namespace CULimbGrafting
                             lowerLimb.skinHealth -= 30f;
                             lowerLimb.muscleHealth -= 60f;
                         }
+                        else
+                        {
+                            lowerLimb.skinHealth = 80f;
+                            lowerLimb.muscleHealth = 50f;
+                        }
                         if (isDecayed)
                         {
                             lowerLimb.skinHealth = 0;
@@ -161,7 +166,14 @@ namespace CULimbGrafting
             limbCharStatus.insulation = 0f;
             limbCharStatus.bonusStrength = 0f;
             limbCharStatus.bonusMobility = 0f;
-            limbCharStatus.bonusEncumberance = 0f;
+            if (limb.body.charType == 1 && limbIsLeg(limb))
+            {
+                limbCharStatus.bonusEncumberance = 0.166666f;
+            }
+            else
+            {
+                limbCharStatus.bonusEncumberance = 0f;
+            }
         }
 
         private static void limbApplyMilkyStats(Limb limb)
@@ -170,7 +182,7 @@ namespace CULimbGrafting
             limbCharStatus.limbCharType = 1;
             limbCharStatus.armor = 0f;
             limbCharStatus.insulation = 0.01f;
-            if (!limb.isLegLimb && !limb.isAbdomen && !limb.isVital)
+            if (limbIsArm(limb))
             {
                 limbCharStatus.bonusStrength = -0.1f;
             }
@@ -178,7 +190,7 @@ namespace CULimbGrafting
             {
                 limbCharStatus.bonusStrength = 0f;
             }
-            if (limb.isLegLimb && !limb.isAbdomen)
+            if (limbIsLeg(limb))
             {
                 limbCharStatus.bonusMobility = 0.15f;
             }
@@ -186,9 +198,9 @@ namespace CULimbGrafting
             {
                 limbCharStatus.bonusMobility = 0f;
             }
-            if (limb.body.charType != 1 && limb.isLegLimb)
+            if (limb.body.charType != 1 && limbIsLeg(limb))
             {
-                limbCharStatus.bonusEncumberance = -0.083333f;
+                limbCharStatus.bonusEncumberance = -0.166666f;
             }
             else
             {
@@ -202,7 +214,7 @@ namespace CULimbGrafting
             limbCharStatus.limbCharType = 2;
             limbCharStatus.armor = 0.2f;
             limbCharStatus.insulation = -0.03333333f;
-            if (!limb.isLegLimb && !limb.isAbdomen && !limb.isVital)
+            if (limbIsArm(limb))
             {
                 limbCharStatus.bonusStrength = 0.5f;
             }
@@ -210,7 +222,7 @@ namespace CULimbGrafting
             {
                 limbCharStatus.bonusStrength = 0f;
             }
-            if (limb.body.charType != 2 && limb.isLegLimb && !limb.isAbdomen)
+            if (limb.body.charType != 2 && limbIsLeg(limb))
             {
                 limbCharStatus.bonusMobility = -0.05f;
             }
@@ -218,9 +230,16 @@ namespace CULimbGrafting
             {
                 limbCharStatus.bonusMobility = 0f;
             }
-            if (limb.isLegLimb)
+            if (limbIsLeg(limb))
             {
-                limbCharStatus.bonusEncumberance = 0.083333f;
+                if (limb.body.charType == 1)
+                {
+                    limbCharStatus.bonusEncumberance = 0.333333f;
+                }
+                else
+                {
+                    limbCharStatus.bonusEncumberance = 0.166666f;
+                }
             }
             else
             {
@@ -237,6 +256,16 @@ namespace CULimbGrafting
             limbCharStatus.bonusStrength = 0f;
             limbCharStatus.bonusMobility = 0f;
             limbCharStatus.bonusEncumberance = 0f;
+        }
+
+        private static bool limbIsLeg(Limb limb)
+        {
+            return limb.isLegLimb && !limb.isAbdomen;
+        }
+
+        private static bool limbIsArm(Limb limb)
+        {
+            return !limb.isLegLimb && !limb.isAbdomen && !limb.isVital;
         }
     }
     [StatusOptions(Key = "com.testsubjectblue2.limbnecrosisstatus")]

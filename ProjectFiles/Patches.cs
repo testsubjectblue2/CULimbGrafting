@@ -114,11 +114,19 @@ namespace CULimbGrafting
             static void UpdatePostfix(Body __instance)
             {
                 int numNecroticLimbs = 0;
-                foreach(Limb limb in __instance.limbs)
+                BodyBloodStatus bloodStatuts = __instance.GetStatus<BodyBloodStatus>();
+                __instance.bloodScale = bloodStatuts.bloodScaleBase;
+
+                foreach (Limb limb in __instance.limbs)
                 {
                     if (limb.GetStatus<LimbNecrosisStatus>().hasNecrosed)
                     {
                         numNecroticLimbs++;
+                    }
+
+                    if (limb.dismembered || limb.prostheticInfo.hasProsthetic)
+                    {
+                        __instance.bloodScale -= 0.016666666f;
                     }
                 }
 
@@ -127,18 +135,17 @@ namespace CULimbGrafting
                 {
                     MoodleRegistry.AddMoodle(3, necrosisIcon, "Necrosis", "One or more of your limbs has become necrotic. The situation is critical, amputate immediately!", true);
                 }
-                //if (numNecroticLimbs > 2)
-                //{
-                //    MoodleRegistry.AddMoodle(3, necrosisIcon, "Necrosis", "The necrosis has become all encompassing. Death is imminent, amputate immediately!", true);
-                //}
-                //else if (numNecroticLimbs > 1)
-                //{
-                //    MoodleRegistry.AddMoodle(2, necrosisIcon, "Necrosis", "One or more of your limbs has become necrotic. The situation is critical, amputation or an anti-necrotic are urgently needed.");
-                //}
-                //else if (numNecroticLimbs > 0)
-                //{
-                //    MoodleRegistry.AddMoodle(1, necrosisIcon, "Necrosis", "One of your limbs has become necrotic. Without an anti-necrotic, infection will quickly spread to surrounding limbs. Amputation recommended.");
-                //}
+
+                if (bloodStatuts.prevBloodVolume != __instance.bloodVolume)
+                {
+                    //Plugin.Logger.LogInfo($"Blood volume: {__instance.bloodVolume}");
+                    //Plugin.Logger.LogInfo($"Blood scale: {__instance.bloodScale}");
+                    //Plugin.Logger.LogInfo($"Blood difference: {__instance.bloodVolume - bloodStatuts.prevBloodVolume}");
+                    //Plugin.Logger.LogInfo($"Blood scaled difference: {(__instance.bloodVolume - bloodStatuts.prevBloodVolume) * __instance.bloodScale}");
+                    //Plugin.Logger.LogInfo($"Blood new blood volume: {__instance.bloodVolume + ((__instance.bloodVolume - bloodStatuts.prevBloodVolume) / __instance.bloodScale)}");
+                    __instance.bloodVolume = bloodStatuts.prevBloodVolume + ((__instance.bloodVolume - bloodStatuts.prevBloodVolume) / __instance.bloodScale);
+                    bloodStatuts.prevBloodVolume = __instance.bloodVolume;
+                }
             }
             [HarmonyPatch(nameof(Body.Awake))]
             [HarmonyPostfix]
@@ -152,6 +159,10 @@ namespace CULimbGrafting
                     limb.GetStatus<LimbCharStatus>().id = limbIDs;
                     limbIDs++;
                 }
+
+                BodyBloodStatus bloodStatuts = __instance.GetStatus<BodyBloodStatus>();
+                bloodStatuts.prevBloodVolume = 100f;
+                bloodStatuts.bloodScaleBase = __instance.bloodScale;
             }
 
             [HarmonyPatch(nameof(Body.HandlePeriodicChecks))]
