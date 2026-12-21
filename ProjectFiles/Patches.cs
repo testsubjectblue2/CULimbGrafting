@@ -126,7 +126,7 @@ namespace CULimbGrafting
 
                     if (limb.dismembered || limb.prostheticInfo.hasProsthetic)
                     {
-                        __instance.bloodScale -= 0.016666666f;
+                        __instance.bloodScale -= 0.016666666f * bloodStatuts.bloodScaleBase;
                     }
                 }
 
@@ -141,8 +141,8 @@ namespace CULimbGrafting
                     //Plugin.Logger.LogInfo($"Blood volume: {__instance.bloodVolume}");
                     //Plugin.Logger.LogInfo($"Blood scale: {__instance.bloodScale}");
                     //Plugin.Logger.LogInfo($"Blood difference: {__instance.bloodVolume - bloodStatuts.prevBloodVolume}");
-                    //Plugin.Logger.LogInfo($"Blood scaled difference: {(__instance.bloodVolume - bloodStatuts.prevBloodVolume) * __instance.bloodScale}");
-                    //Plugin.Logger.LogInfo($"Blood new blood volume: {__instance.bloodVolume + ((__instance.bloodVolume - bloodStatuts.prevBloodVolume) / __instance.bloodScale)}");
+                    //Plugin.Logger.LogInfo($"Blood scaled difference: {(__instance.bloodVolume - bloodStatuts.prevBloodVolume) / __instance.bloodScale}");
+                    //Plugin.Logger.LogInfo($"Blood new blood volume: {bloodStatuts.prevBloodVolume + ((__instance.bloodVolume - bloodStatuts.prevBloodVolume) / __instance.bloodScale)}");
                     __instance.bloodVolume = bloodStatuts.prevBloodVolume + ((__instance.bloodVolume - bloodStatuts.prevBloodVolume) / __instance.bloodScale);
                     bloodStatuts.prevBloodVolume = __instance.bloodVolume;
                 }
@@ -430,6 +430,18 @@ namespace CULimbGrafting
                         __instance.GunEjectMag();
                     }
                 }
+            }
+        }
+
+        [HarmonyPatch(typeof(WoundView))]
+        internal static class WoundViewPatches
+        {
+            [HarmonyPatch(nameof(WoundView.UpdateView))]
+            [HarmonyPostfix]
+            static void HandleInputPostfix(WoundView __instance)
+            {
+                __instance.bleedText.text = ((__instance.body.totalBleedSpeed > 0.0001f) ? string.Format("{0:0.00}l/m", __instance.body.bloodToLiters(__instance.body.totalBleedSpeed) * 60f) : "");
+                __instance.FlashText(__instance.bleedText, __instance.body.totalBleedSpeed > 0.06f);
             }
         }
     }

@@ -50,6 +50,9 @@ namespace CULimbGrafting
 
                     limb.bleedAmount *= 0.5f;
                     limb.pain += 10f;
+                    //Plugin.Logger.LogInfo($"LIMB Blood volume pre: {limb.body.bloodVolume}");
+                    limb.body.bloodVolume -= 10f * (limb.body.bloodScale + 0.05f);
+                    //Plugin.Logger.LogInfo($"LIMB Blood volume post: {limb.body.bloodVolume}");
                     connectedLimb.Reattach();
                     Sound.Play("gore", limb.body.transform.position, false, true, null, 1f, 1f, false, false);
 
