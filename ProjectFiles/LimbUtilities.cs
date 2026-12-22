@@ -8,7 +8,7 @@ namespace CULimbGrafting
 {
     public class LimbUtilities
     {
-        public static Sprite[][] charLimbSpriteLookup = new Sprite[3][];
+        public static Sprite[][] charLimbSpriteLookup = new Sprite[4][];
         public static string[] charLivingLimbIdsLookup = { "expielimb", "milkylimb", "dunelimb" };
         public static string[] charDeadLimbIdsLookup = { "expielimbdead", "milkylimbdead", "dunelimbdead" };
         public static void attachFleshLimb(Limb limb, Item item)
@@ -160,6 +160,9 @@ namespace CULimbGrafting
                 case 2:
                     limbApplyDuneStats(limb);
                     break;
+                case 3:
+                    limbApplyOrangeStats(limb);
+                    break;
             }
         }
 
@@ -252,6 +255,37 @@ namespace CULimbGrafting
             }
         }
 
+        private static void limbApplyOrangeStats(Limb limb)
+        {
+            LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+            limbCharStatus.limbCharType = 3;
+            limbCharStatus.armor = 0f;
+            limbCharStatus.insulation = 0.05f;
+            if (limbIsArm(limb))
+            {
+                limbCharStatus.bonusStrength = 0.15f;
+            }
+            else
+            {
+                limbCharStatus.bonusStrength = 0f;
+            }
+            limbCharStatus.bonusMobility = 0f;
+            if (limbIsLeg(limb))
+            {
+                if (limb.body.charType == 1) {
+                    limbCharStatus.bonusEncumberance = 0.166666f;
+                }
+                else
+                {
+                    limbCharStatus.bonusEncumberance = 0.08333333f;
+                }
+            }
+            else
+            {
+                limbCharStatus.bonusEncumberance = 0f;
+            }
+        }
+
         private static void limbApplyProstheticStats(Limb limb)
         {
             LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
@@ -271,6 +305,43 @@ namespace CULimbGrafting
         private static bool limbIsArm(Limb limb)
         {
             return !limb.isLegLimb && !limb.isAbdomen && !limb.isVital;
+        }
+
+        public static void initializeOrangeLimbSprites(Sprite[] array)
+        {
+            //for (int i = 0; i < array.Length; i++)
+            //{
+            //    Plugin.Logger.LogInfo($"Index {i}, sprite: {array[i].name}");
+            //}
+
+            //Up Arms
+            Sprite orangeUpArm = AssetLoader.LoadEmbeddedSprite("Images.OrangeSprites.orangeUpArm.png");
+            array[3] = orangeUpArm;
+            array[6] = orangeUpArm;
+
+            //Down Arms
+            Sprite orangeDownArm = AssetLoader.LoadEmbeddedSprite("Images.OrangeSprites.orangeDownArm.png");
+            array[4] = orangeDownArm;
+            array[7] = orangeDownArm;
+
+            //Hands
+            array[5] = AssetLoader.LoadEmbeddedSprite("Images.OrangeSprites.orangeHandF.png");
+            array[8] = AssetLoader.LoadEmbeddedSprite("Images.OrangeSprites.orangeHandB.png");
+
+            //Thighs
+            Sprite orangeThigh = AssetLoader.LoadEmbeddedSprite("Images.OrangeSprites.orangeThigh.png");
+            array[9] = orangeThigh;
+            array[12] = orangeThigh;
+
+            //Crus
+            Sprite orangeCrus = AssetLoader.LoadEmbeddedSprite("Images.OrangeSprites.orangeCrus.png");
+            array[10] = orangeCrus;
+            array[13] = orangeCrus;
+
+            //Feet
+            Sprite orangeFoot = AssetLoader.LoadEmbeddedSprite("Images.OrangeSprites.orangeFoot.png");
+            array[11] = orangeFoot;
+            array[14] = orangeFoot;
         }
     }
     [StatusOptions(Key = "com.testsubjectblue2.limbnecrosisstatus")]

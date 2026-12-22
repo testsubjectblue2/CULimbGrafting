@@ -52,12 +52,13 @@ namespace CULimbGrafting
 
         private void initializeLookupTables()
         {
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 4; i++) {
                 LimbUtilities.charLimbSpriteLookup[i] = new Sprite[15];
             }
 
             Body tempBody = Utils.Create("Special/Characters/Experiment", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
             copyCharacterLimbSprites(LimbUtilities.charLimbSpriteLookup[0], tempBody);
+            copyCharacterLimbSprites(LimbUtilities.charLimbSpriteLookup[3], tempBody);
             UnityEngine.Object.Destroy(tempBody);
             tempBody = Utils.Create("Special/Characters/Milky", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
             copyCharacterLimbSprites(LimbUtilities.charLimbSpriteLookup[1], tempBody);
@@ -65,8 +66,25 @@ namespace CULimbGrafting
             tempBody = Utils.Create("Special/Characters/Dune", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
             copyCharacterLimbSprites(LimbUtilities.charLimbSpriteLookup[2], tempBody);
             UnityEngine.Object.Destroy(tempBody);
+
+            LimbUtilities.initializeOrangeLimbSprites(LimbUtilities.charLimbSpriteLookup[3]);
         }
 
+        //0 -> HeadBack
+        //1 -> UpTorso
+        //2 -> DownTorso
+        //3 -> UpArm
+        //4 -> DownArm
+        //5 -> HandF
+        //6 -> UpArm
+        //7 -> DownArm
+        //8 -> HandB
+        //9 -> Thigh
+        //10 -> Crus
+        //11 -> Foot
+        //12 -> Thigh
+        //13 -> Crus
+        //14 -> Foot
         private void copyCharacterLimbSprites(Sprite[] array, Body body)
         {
             for (int i = 0; i < 15; i++)
@@ -304,6 +322,52 @@ namespace CULimbGrafting
                     useLimbAction = LimbUtilities.attachFleshLimb
                 },
                 duneLimbDeadSprite
+            );
+
+            Sprite orangeLimbLivingSprite = AssetLoader.LoadEmbeddedSprite("Images.OrangeLimbLiving.png");
+            ItemRegistry.Register(
+                "orangelimb",
+                new CustomItemInfo
+                {
+                    fullName = "Healthy SAW-2 Limb",
+                    description = "A severed limb from a SAW-2 subject. Amputated recently, necrosis hasn't had time to set in. Could be safely reattached if done quickly.",
+                    category = "custom",
+                    weight = 2.0f,
+                    value = 8,
+                    tags = "cangetwet",
+                    decayMinutes = 10f,
+                    CustomData =
+                    {
+                        ["isDecayed"] = 0f,
+                        ["limbCharType"] = 3f,
+                    },
+                    useAction = LimbUtilities.limbToYellowFlesh,
+                    useLimbAction = LimbUtilities.attachFleshLimb
+                },
+                orangeLimbLivingSprite
+            );
+
+            Sprite orangeLimbDeadSprite = AssetLoader.LoadEmbeddedSprite("Images.OrangeLimbDead.png");
+            ItemRegistry.Register(
+                "orangelimbdead",
+                new CustomItemInfo
+                {
+                    fullName = "Decayed SAW-2 Limb",
+                    description = "A severed limb from a SAW-2 subject. Heavily decayed and unusable without large amounts of anti-necrotics.",
+                    category = "custom",
+                    weight = 2.0f,
+                    value = 2,
+                    tags = "cangetwet",
+                    decayMinutes = 30f,
+                    CustomData =
+                    {
+                        ["isDecayed"] = 1f,
+                        ["limbCharType"] = 3f,
+                    },
+                    useAction = LimbUtilities.limbToYellowFlesh,
+                    useLimbAction = LimbUtilities.attachFleshLimb
+                },
+                orangeLimbDeadSprite
             );
         }
     }

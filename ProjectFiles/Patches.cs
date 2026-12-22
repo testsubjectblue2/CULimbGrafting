@@ -230,6 +230,35 @@ namespace CULimbGrafting
                 }
                 //Plugin.Logger.LogInfo($"Insulation after: {__result}");
             }
+
+            private class TakeANapState
+            {
+                public Item hand1Item;
+                public Item hand2Item;
+            }
+
+            [HarmonyPatch(nameof(Body.TakeANap))]
+            [HarmonyPrefix]
+            static void TakeANapPrefix(Body __instance, out TakeANapState __state)
+            {
+                __state = new TakeANapState();
+                __state.hand1Item = __instance.GetItem(0);
+                __state.hand2Item = __instance.GetItem(1);
+            }
+            
+            [HarmonyPatch(nameof(Body.TakeANap))]
+            [HarmonyPostfix]
+            static void TakeANapPostfix(Body __instance, TakeANapState __state)
+            {
+                if (__instance.limbs[5].GetStatus<LimbCharStatus>().limbCharType == 3 && __state.hand1Item)
+                {
+                    __instance.PickUpItem(__state.hand1Item, 0, true);
+                }
+                if (__instance.limbs[8].GetStatus<LimbCharStatus>().limbCharType == 3 && __state.hand2Item)
+                {
+                    __instance.PickUpItem(__state.hand2Item, 1, true);
+                }
+            }
         }
 
         [HarmonyPatch(typeof(Limb))]
@@ -314,6 +343,34 @@ namespace CULimbGrafting
                         }
                     }
                 }
+            }
+
+            [HarmonyPatch(nameof(Limb.BreakBone))]
+            [HarmonyPrefix]
+            static bool BreakBonePrefix(Limb __instance)
+            {
+                if (__instance.GetStatus<LimbCharStatus>().limbCharType == 3)
+                {
+                    if (UnityEngine.Random.Range(0f, 1f) > 0.5)
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            [HarmonyPatch(nameof(Limb.Dislocate))]
+            [HarmonyPrefix]
+            static bool DislocatePrefix(Limb __instance)
+            {
+                if (__instance.GetStatus<LimbCharStatus>().limbCharType == 3)
+                {
+                    if (UnityEngine.Random.Range(0f, 1f) > 0.5)
+                    {
+                        return false;
+                    }
+                }
+                return true;
             }
 
             [HarmonyPatch(nameof(Limb.GetInfectionSpeed))]
@@ -459,6 +516,22 @@ namespace CULimbGrafting
             {
                 __instance.bleedText.text = ((__instance.body.totalBleedSpeed > 0.0001f) ? string.Format("{0:0.00}l/m", __instance.body.bloodToLiters(__instance.body.totalBleedSpeed) * 60f) : "");
                 __instance.FlashText(__instance.bleedText, __instance.body.totalBleedSpeed > 0.06f);
+            }
+        }
+
+        [HarmonyPatch(typeof(InventorySlot))]
+        internal static class InventorySlotPatches
+        {
+
+            [HarmonyPatch(nameof(InventorySlot.Update))]
+            [HarmonyPrefix]
+            static bool UpdatePrefix(InventorySlot __instance)
+            {
+                if (__instance.isHand && !__instance.body.conscious && __instance.limb.GetStatus<LimbCharStatus>().limbCharType == 3)
+                {
+                    return false;
+                }
+                return true;
             }
         }
 
