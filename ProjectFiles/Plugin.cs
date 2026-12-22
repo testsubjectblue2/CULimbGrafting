@@ -194,7 +194,7 @@ namespace CULimbGrafting
                 antiNecroticSyringeSprite
             );
 
-            Sprite expieLimbLivingSprite = AssetLoader.LoadEmbeddedSprite("Images.ExpieLimbLiving.png");
+            Sprite expieLimbLivingSprite = AssetLoader.LoadEmbeddedSprite("images.ExpieLimbLiving.png");
             ItemRegistry.Register(
                 "expielimb",
                 new CustomItemInfo
@@ -212,7 +212,7 @@ namespace CULimbGrafting
                         ["limbCharType"] = 0f,
                     },
                     useAction = LimbUtilities.limbToYellowFlesh,
-                    useLimbAction = LimbUtilities.attachFleshLimb
+                    useLimbAction = LimbUtilities.tryAttachFleshLimb
                 },
                 expieLimbLivingSprite
             );
@@ -235,7 +235,7 @@ namespace CULimbGrafting
                         ["limbCharType"] = 0f,
                     },
                     useAction = LimbUtilities.limbToYellowFlesh,
-                    useLimbAction = LimbUtilities.attachFleshLimb
+                    useLimbAction = LimbUtilities.tryAttachFleshLimb
                 },
                 expieLimbDeadSprite
             );
@@ -258,7 +258,7 @@ namespace CULimbGrafting
                         ["limbCharType"] = 1f,
                     },
                     useAction = LimbUtilities.limbToYellowFlesh,
-                    useLimbAction = LimbUtilities.attachFleshLimb
+                    useLimbAction = LimbUtilities.tryAttachFleshLimb
                 },
                 milkyLimbLivingSprite
             );
@@ -281,7 +281,7 @@ namespace CULimbGrafting
                         ["limbCharType"] = 1f,
                     },
                     useAction = LimbUtilities.limbToYellowFlesh,
-                    useLimbAction = LimbUtilities.attachFleshLimb
+                    useLimbAction = LimbUtilities.tryAttachFleshLimb
                 },
                 milkyLimbDeadSprite
             );
@@ -304,7 +304,7 @@ namespace CULimbGrafting
                         ["limbCharType"] = 2f,
                     },
                     useAction = LimbUtilities.limbToYellowFlesh,
-                    useLimbAction = LimbUtilities.attachFleshLimb
+                    useLimbAction = LimbUtilities.tryAttachFleshLimb
                 },
                 duneLimbLivingSprite
             );
@@ -327,7 +327,7 @@ namespace CULimbGrafting
                         ["limbCharType"] = 2f,
                     },
                     useAction = LimbUtilities.limbToYellowFlesh,
-                    useLimbAction = LimbUtilities.attachFleshLimb
+                    useLimbAction = LimbUtilities.tryAttachFleshLimb
                 },
                 duneLimbDeadSprite
             );
@@ -350,7 +350,7 @@ namespace CULimbGrafting
                         ["limbCharType"] = 3f,
                     },
                     useAction = LimbUtilities.limbToYellowFlesh,
-                    useLimbAction = LimbUtilities.attachFleshLimb
+                    useLimbAction = LimbUtilities.tryAttachFleshLimb
                 },
                 orangeLimbLivingSprite
             );
@@ -373,7 +373,7 @@ namespace CULimbGrafting
                         ["limbCharType"] = 3f,
                     },
                     useAction = LimbUtilities.limbToYellowFlesh,
-                    useLimbAction = LimbUtilities.attachFleshLimb
+                    useLimbAction = LimbUtilities.tryAttachFleshLimb
                 },
                 orangeLimbDeadSprite
             );

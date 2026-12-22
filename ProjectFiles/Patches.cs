@@ -540,8 +540,6 @@ namespace CULimbGrafting
             }
         }
 
-        static int spriteCounter = 0;
-
         [HarmonyPatch(typeof(CorpseScript))]
         internal static class CorpseScriptPatches
         {

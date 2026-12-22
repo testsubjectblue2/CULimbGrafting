@@ -11,22 +11,24 @@ namespace CULimbGrafting
         public static Sprite[][] charLimbSpriteLookup = new Sprite[4][];
         public static string[] charLivingLimbIdsLookup = { "expielimb", "milkylimb", "dunelimb", "orangelimb" };
         public static string[] charDeadLimbIdsLookup = { "expielimbdead", "milkylimbdead", "dunelimbdead", "orangelimbdead" };
+        public static void tryAttachFleshLimb(Limb limb, Item item)
+        {
+            MinigameBase.main.StartMinigame(new AttachLimbMinigame(limb, item), null);
+        }
         public static void attachFleshLimb(Limb limb, Item item)
         {
+
+            //if (CUCoreMinigames.TryStartDefinition(() => new AttachLimbMinigame()))
+            //{
+            //    Plugin.Logger.LogInfo($"Succeeded?");
+            //}
+            //else
+            //{
+            //    Plugin.Logger.LogInfo($"Failed");
+            //}
             if (!limb.isAbdomen && !limb.isVital)
             {
                 PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisbody"), false);
-                //Just me fucking arround
-                //PlayerCamera.main.body = Utils.Create("Special/Characters/Milky", Vector2.zero, 0f).gameObject.GetComponentInChildren<Body>();
-                //for (int i = 0; i < 15; i++)
-                //{
-                //    limb.body.limbs[i].mat = PlayerCamera.main.body.limbs[i].mat;
-                //    limb.body.limbs[i].gameObject.GetComponent<SpriteRenderer>().sharedMaterial = limb.body.limbs[i].mat;
-                //    if (limb.body.limbs[i].bonusRendererToAffect)
-                //    {
-                //        limb.body.limbs[i].bonusRendererToAffect.sharedMaterial = limb.body.limbs[i].mat;
-                //    }
-                //}
                 return;
             }
 
