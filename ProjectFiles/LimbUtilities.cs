@@ -9,8 +9,8 @@ namespace CULimbGrafting
     public class LimbUtilities
     {
         public static Sprite[][] charLimbSpriteLookup = new Sprite[4][];
-        public static string[] charLivingLimbIdsLookup = { "expielimb", "milkylimb", "dunelimb" };
-        public static string[] charDeadLimbIdsLookup = { "expielimbdead", "milkylimbdead", "dunelimbdead" };
+        public static string[] charLivingLimbIdsLookup = { "expielimb", "milkylimb", "dunelimb", "orangelimb" };
+        public static string[] charDeadLimbIdsLookup = { "expielimbdead", "milkylimbdead", "dunelimbdead", "orangelimbdead" };
         public static void attachFleshLimb(Limb limb, Item item)
         {
             if (!limb.isAbdomen && !limb.isVital)

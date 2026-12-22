@@ -581,12 +581,21 @@ namespace CULimbGrafting
 
                     if (yellowFleshCount == 1)
                     {
-                        GameObject newLimb = CustomInstantiate.InstantiateReturn(LimbUtilities.charDeadLimbIdsLookup[MiscUtilities.getCharIdFromCorpseSprite(__instance)], __instance.transform.position, Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(0f, 360f)));
-                        newLimb.GetComponent<Rigidbody2D>().velocity = new Vector2(UnityEngine.Random.Range(-7f, 7f), UnityEngine.Random.Range(-7f, 7f));
-                        newLimb.GetComponent<Item>().SetCondition(UnityEngine.Random.Range(0.5f, 1f));
-                        if (flag)
+                        int limbDropCount = 1;
+                        int corpseCharType = MiscUtilities.getCharIdFromCorpseSprite(__instance);
+                        if (corpseCharType == 3)
                         {
-                            newLimb.AddComponent<FreshItemDrop>();
+                            limbDropCount++;
+                        }
+                        for (int i = 0; i < limbDropCount; i++)
+                        {
+                            GameObject newLimb = CustomInstantiate.InstantiateReturn(LimbUtilities.charDeadLimbIdsLookup[corpseCharType], __instance.transform.position, Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(0f, 360f)));
+                            newLimb.GetComponent<Rigidbody2D>().velocity = new Vector2(UnityEngine.Random.Range(-7f, 7f), UnityEngine.Random.Range(-7f, 7f));
+                            newLimb.GetComponent<Item>().SetCondition(UnityEngine.Random.Range(0.5f, 1f));
+                            if (flag)
+                            {
+                                newLimb.AddComponent<FreshItemDrop>();
+                            }
                         }
                     }
                 }

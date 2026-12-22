@@ -20,6 +20,9 @@ namespace CULimbGrafting
             {
                 return 1;
             }
+            else if (spriteIndex == 5) {
+                return 3;
+            }
             else
             {
                 return 0;
