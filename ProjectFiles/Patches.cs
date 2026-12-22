@@ -5,6 +5,8 @@ using CUCoreLib.Registries;
 using CUCoreLib.Saving;
 using HarmonyLib;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static UnityEngine.UI.Image;
@@ -153,7 +155,7 @@ namespace CULimbGrafting
             {
                 //Plugin.Logger.LogInfo($"Insulation for character {__instance.charType}: {__instance.GetTotalInsulation()}");
                 int limbIDs = 0;
-                foreach(Limb limb in __instance.limbs)
+                foreach (Limb limb in __instance.limbs)
                 {
                     LimbUtilities.limbApplyCharacterStats(limb, limb.body.charType, false);
                     limb.GetStatus<LimbCharStatus>().id = limbIDs;
@@ -444,5 +446,126 @@ namespace CULimbGrafting
                 __instance.FlashText(__instance.bleedText, __instance.body.totalBleedSpeed > 0.06f);
             }
         }
+
+        static int spriteCounter = 0;
+
+        [HarmonyPatch(typeof(CorpseScript))]
+        internal static class CorpseScriptPatches
+        {
+            [HarmonyPatch(nameof(CorpseScript.Start))]
+            [HarmonyPostfix]
+            static void StartPostfix(CorpseScript __instance)
+            {
+                if (!__instance.animalCorpse)
+                {
+                    BuildingEntity buildingEntity = __instance.GetComponent<BuildingEntity>();
+                    buildingEntity.alwaysDrop = new ItemDrop[0];
+                }
+            }
+            [HarmonyPatch(nameof(CorpseScript.OnDestroy))]
+            [HarmonyPostfix]
+            static void OnDestroyPostfix(CorpseScript __instance)
+            {
+                if (!__instance.animalCorpse)
+                {
+                    int yellowFleshCount = 1;
+                    if (UnityEngine.Random.Range(0f, 1f) > 0.5)
+                    {
+                        yellowFleshCount += 2;
+                    }
+
+                    bool flag = Vector2.Distance(__instance.transform.position, PlayerCamera.main.body.transform.position) < 8f;
+                    for (int i = 0; i < yellowFleshCount; i++)
+                    {
+                        GameObject newYellowFlesh = CustomInstantiate.InstantiateReturn("experimentflesh", __instance.transform.position, Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(0f, 360f)));
+                        newYellowFlesh.GetComponent<Rigidbody2D>().velocity = new Vector2(UnityEngine.Random.Range(-7f, 7f), UnityEngine.Random.Range(-7f, 7f));
+                        newYellowFlesh.GetComponent<Item>().SetCondition(UnityEngine.Random.Range(0f, 1f));
+                        if (flag)
+                        {
+                            newYellowFlesh.AddComponent<FreshItemDrop>();
+                        }
+                    }
+
+                    if (yellowFleshCount == 1)
+                    {
+                        GameObject newLimb = CustomInstantiate.InstantiateReturn(LimbUtilities.charDeadLimbIdsLookup[MiscUtilities.getCharIdFromCorpseSprite(__instance)], __instance.transform.position, Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(0f, 360f)));
+                        newLimb.GetComponent<Rigidbody2D>().velocity = new Vector2(UnityEngine.Random.Range(-7f, 7f), UnityEngine.Random.Range(-7f, 7f));
+                        newLimb.GetComponent<Item>().SetCondition(UnityEngine.Random.Range(0.5f, 1f));
+                        if (flag)
+                        {
+                            newLimb.AddComponent<FreshItemDrop>();
+                        }
+                    }
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(TraderScript))]
+        internal static class TraderScriptPatches
+        {
+            [HarmonyPatch(nameof(TraderScript.Start))]
+            [HarmonyPostfix]
+            static void StartPostfix(TraderScript __instance)
+            {
+                ItemDrop limbDrop1 = new ItemDrop();
+                limbDrop1.id = LimbUtilities.charLivingLimbIdsLookup[__instance.character];
+                limbDrop1.conditionMin = 0.75f;
+                limbDrop1.conditionMax = 1f;
+                limbDrop1.chance = 1f;
+
+                ItemDrop limbDrop2 = new ItemDrop();
+                limbDrop2.id = LimbUtilities.charLivingLimbIdsLookup[__instance.character];
+                limbDrop2.conditionMin = 0.25f;
+                limbDrop2.conditionMax = 0.75f;
+                limbDrop2.chance = 0.4f;
+
+                int arrayLength = __instance.build.itemsDropOnDestroy.Length;
+                Array.Resize(ref __instance.build.itemsDropOnDestroy, arrayLength + 2);
+
+                __instance.build.itemsDropOnDestroy[arrayLength] = limbDrop1;
+                __instance.build.itemsDropOnDestroy[arrayLength + 1] = limbDrop2;
+            }
+        }
+
+        //[HarmonyPatch(typeof(BuildingEntity))]
+        //internal static class BuildingEntityPatches
+        //{
+        //    [HarmonyPatch(nameof(BuildingEntity.CheckDamage))]
+        //    [HarmonyPostfix]
+        //    static void CheckDamagePostfix(BuildingEntity __instance)
+        //    {
+        //        if (__instance._health < 0.5f)
+        //        {
+        //            Plugin.Logger.LogInfo($"--- Item Drops ---");
+        //            //foreach (ItemDrop itemDrop in __instance.itemsDropOnDestroy)
+        //            //{
+        //            //    Plugin.Logger.LogInfo($"Item Drop: id: {itemDrop.id}, chance: {itemDrop.chance}, condition: {itemDrop.conditionMin}-{itemDrop.conditionMax},");
+        //            //}
+        //            //Plugin.Logger.LogInfo($"guaranteedDropAmount: {__instance.guaranteedDropAmount}");
+        //            //Plugin.Logger.LogInfo($"itemCategoriesToAdd.Length: {__instance.itemCategoriesToAdd.Length}");
+        //            //for (int j = 0; j < __instance.guaranteedDropAmount; j++)
+        //            //{
+        //            //    List<ItemDrop> list = new List<ItemDrop>();
+        //            //    foreach (string text in ItemLootPool.pool[__instance.itemCategoriesToAdd[UnityEngine.Random.Range(0, __instance.itemCategoriesToAdd.Length)]])
+        //            //    {
+        //            //        list.Add(new ItemDrop
+        //            //        {
+        //            //            id = text,
+        //            //            chance = 1f,
+        //            //            conditionMin = 1f,
+        //            //            conditionMax = 1f
+        //            //        });
+        //            //    }
+        //            //    ItemDrop itemDrop = list[UnityEngine.Random.Range(0, list.Count)];
+        //            //    Plugin.Logger.LogInfo($"Item Drop: id: {itemDrop.id}, chance: {itemDrop.chance}, condition: {itemDrop.conditionMin}-{itemDrop.conditionMax},");
+        //            //}
+        //            for (int k = 0; k < __instance.alwaysDrop.Length; k++)
+        //            {
+        //                ItemDrop itemDrop = __instance.alwaysDrop[k];
+        //                Plugin.Logger.LogInfo($"Item Drop: id: {itemDrop.id}, chance: {itemDrop.chance}, condition: {itemDrop.conditionMin}-{itemDrop.conditionMax},");
+        //            }
+        //        }
+        //    }
+        //}
     }
 }

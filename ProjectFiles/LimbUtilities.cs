@@ -9,6 +9,8 @@ namespace CULimbGrafting
     public class LimbUtilities
     {
         public static Sprite[][] charLimbSpriteLookup = new Sprite[3][];
+        public static string[] charLivingLimbIdsLookup = { "expielimb", "milkylimb", "dunelimb" };
+        public static string[] charDeadLimbIdsLookup = { "expielimbdead", "milkylimbdead", "dunelimbdead" };
         public static void attachFleshLimb(Limb limb, Item item)
         {
             if (!limb.isAbdomen && !limb.isVital)
@@ -255,7 +257,7 @@ namespace CULimbGrafting
             LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
             limbCharStatus.limbCharType = -1;
             limbCharStatus.armor = 0f;
-            limbCharStatus.insulation = -0.01f;
+            limbCharStatus.insulation = 0.0f;
             limbCharStatus.bonusStrength = 0f;
             limbCharStatus.bonusMobility = 0f;
             limbCharStatus.bonusEncumberance = 0f;
