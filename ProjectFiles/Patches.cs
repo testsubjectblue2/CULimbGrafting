@@ -504,6 +504,11 @@ namespace CULimbGrafting
                         __instance.GunEjectMag();
                     }
                 }
+
+                if (CUCoreUtils.GetFriendlyKeyBind("V").IsPressed())
+                {
+                    __instance.SwitchHands();
+                }
             }
         }
 

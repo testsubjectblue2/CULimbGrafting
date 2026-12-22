@@ -47,6 +47,7 @@ namespace CULimbGrafting
             registerLiquids();
             registerItems();
             registerLimbIcons();
+            registerKeybinds();
 
         }
 
@@ -91,6 +92,13 @@ namespace CULimbGrafting
             {
                 array[i] = body.limbs[i].GetComponent<SpriteRenderer>().sprite;
             }
+        }
+
+        private void registerKeybinds()
+        {
+            var switchMainHand = CUCoreUtils.GetFriendlyKeyBind("V");
+            switchMainHand.disableInInputFields = true;
+            CUCoreUtils.AllowKeybindRebind("V", "Switch main hand");
         }
         private void registerLiquids()
         {
