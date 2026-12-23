@@ -40,14 +40,11 @@ namespace CULimbGrafting
 
             RectTransform newTransform = newGameObject.AddComponent<RectTransform>();
             newGameObject.transform.SetParent(parentTransform, false);
-            //newTransform.position = pos;
             newTransform.anchoredPosition = pos;
             newTransform.offsetMax = new Vector2(size.x / 2f + pos.x, size.y / 2f + pos.y);
             newTransform.offsetMin = new Vector2(-size.x / 2f + pos.x, -size.y / 2f + pos.y);
-            //newTransform.rect = size;
 
             newGameObject.AddComponent<CanvasRenderer>();
-            //CanvasRenderer newCanvasRenderer = newGameObject.GetComponent<CanvasRenderer>();
 
             UnityEngine.UI.Image newImage = newGameObject.AddComponent<UnityEngine.UI.Image>();
             newImage.sprite = sprite;
@@ -59,25 +56,13 @@ namespace CULimbGrafting
         {
             GameObject newGameObject = new GameObject();
             newGameObject.name = name;
-            //Plugin.Logger.LogInfo($"pos: {pos}");
             RectTransform newTransform = newGameObject.AddComponent<RectTransform>();
             newGameObject.transform.SetParent(parentTransform, false);
-            //newTransform.position = pos;
-            //newTransform.anchoredPosition = new Vector2(pos.x, pos.y);
-            //newTransform.offsetMax = new Vector2(size.x / 2f + pos.x, size.y / 2f + pos.y);
-            //newTransform.offsetMin = new Vector2(-size.x / 2f + pos.x, -size.y / 2f + pos.y);
-            //newTransform.anchoredPosition = new Vector2(pos.x + size.x, pos.y);
             newTransform.anchoredPosition = pos;
             newTransform.offsetMax = new Vector2(size.x / 2f + pos.x, size.y / 2f + pos.y);
             newTransform.offsetMin = new Vector2(-size.x / 2f + pos.x, -size.y / 2f + pos.y);
 
-            //newTransform.pivot = new Vector2(1f, 0.5f);
-            //newTransform.anchorMax = new Vector2(1f, 0.5f);
-            //newTransform.anchorMin = new Vector2(-1f, 0.5f);
-            //newTransform.rect = size;
-
             newGameObject.AddComponent<CanvasRenderer>();
-            //CanvasRenderer newCanvasRenderer = newGameObject.GetComponent<CanvasRenderer>();
 
             UnityEngine.UI.Image newImage = newGameObject.AddComponent<UnityEngine.UI.Image>();
             newImage.color = color;
@@ -111,7 +96,6 @@ namespace CULimbGrafting
             GameObject newGameObject = new GameObject();
             newGameObject.name = name;
             newGameObject.transform.SetParent(parentTransform, false);
-            //newGameObject.transform.position = PlayerCamera.main.body.transform.position;
 
             LineRenderer newLineRenderer = newGameObject.AddComponent<LineRenderer>();
             newLineRenderer.enabled = true;
@@ -122,8 +106,6 @@ namespace CULimbGrafting
             newLineRenderer.endColor = color;
             newLineRenderer.startWidth = 0.5f;
             newLineRenderer.endWidth = 0.5f;
-            //newLineRenderer.material.shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Lit-Default");
-            //newLineRenderer.material.color = color;
             newLineRenderer.material = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Lit-Default"));
 
             return newLineRenderer;
