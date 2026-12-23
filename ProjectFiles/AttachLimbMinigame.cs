@@ -52,7 +52,8 @@ namespace CULimbGrafting
         //    screen = session.CreateUIScreen(CUCoreUI.LoadEmbedded("assets.AttachLimbMinigame.cclui.json"), this);
         //}
         //this.screen = CUCoreUI.Open(CUCoreUI.LoadEmbedded("assets.AttachLimbMinigame.cclui.json"), this);
-        public Limb limb;
+        public Limb targetLimb;
+        public Limb baseLimb;
         private Item item;
         private RectTransform currentlyHeld;
         private Vector2 heldOffset;
@@ -94,6 +95,7 @@ namespace CULimbGrafting
                 //}
                 UnityEngine.Object.Destroy(Minigame.game.spawnedMiniGame.GetChild(i).gameObject);
             }
+            MiscUtilities.createUIElement(Minigame.game.spawnedMiniGame, "tweezers", AssetLoader.LoadEmbeddedSprite("images.Minigame.tweezers.png"), new Vector2(300f, -300f), 3f);
             this.limbStub = MiscUtilities.createUIElement(Minigame.game.spawnedMiniGame, "limbStub", AssetLoader.LoadEmbeddedSprite("images.Minigame.limbStub.png"), new Vector2(-450f, 50f), 5.5f).GetComponent<RectTransform>();
             this.limbPart = MiscUtilities.createUIElement(Minigame.game.spawnedMiniGame, "limbPart", AssetLoader.LoadEmbeddedSprite("images.Minigame.limbPart.png"), new Vector2(UnityEngine.Random.Range(700f, 900f), UnityEngine.Random.Range(-400, 400)), 5.5f).GetComponent<RectTransform>();
             //Minigame.game.spawnedMiniGame.GetChild(0).GetComponent<Image>().sprite = AssetLoader.LoadEmbeddedSprite("images.Minigame.limbStub.png");
@@ -119,21 +121,29 @@ namespace CULimbGrafting
                             this.heldOffset = this.currentlyHeld.anchoredPosition - Minigame.game.handPos;
                         }
                     }
+                    if (this.stage == 1)
+                    {
+                        if (raycastResult.gameObject.name == "tweezers")
+                        {
+                            UnityEngine.Object.Destroy(raycastResult.gameObject);
+                            this.stage = 2;
+                            Minigame.game.guideText.text = "Reattache the blood vessels.";
+                        }
+                    }
                 }
             }
             if (this.currentlyHeld != null)
             {
                 //Plugin.Logger.LogInfo($"LimbPart was moved");
                 this.currentlyHeld.anchoredPosition = Minigame.game.handPos + this.heldOffset;
-                Plugin.Logger.LogInfo($"this.currentlyHeld.offsetMin.x: {this.currentlyHeld.offsetMin.x}");
-                Plugin.Logger.LogInfo($"this.limbStub.offsetMax.x: {this.limbStub.offsetMax.x}");
-                Plugin.Logger.LogInfo($"this.currentlyHeld.offsetMin.x - this.limbStub.offsetMax.x: {this.currentlyHeld.offsetMin.x - this.limbStub.offsetMax.x}");
+                //Plugin.Logger.LogInfo($"this.currentlyHeld.offsetMin.x: {this.currentlyHeld.offsetMin.x}");
+                //Plugin.Logger.LogInfo($"this.limbStub.offsetMax.x: {this.limbStub.offsetMax.x}");
+                //Plugin.Logger.LogInfo($"this.currentlyHeld.offsetMin.x - this.limbStub.offsetMax.x: {this.currentlyHeld.offsetMin.x - this.limbStub.offsetMax.x}");
                 if (this.stage == 0 && (Mathf.Abs(this.currentlyHeld.offsetMin.x - (this.limbStub.offsetMax.x - 150f)) < 5f) && (Mathf.Abs(this.limbStub.anchoredPosition.y - this.currentlyHeld.anchoredPosition.y) < 10f))
                 {
                     this.stage = 1;
                     this.currentlyHeld = null;
-                    Minigame.game.EndMinigame();
-                    LimbUtilities.attachFleshLimb(this.limb, this.item);
+                    Minigame.game.guideText.text = "Pick up the tweezers.";
                 }
             }
             if (Minigame.game.handStoppedClicking)
@@ -150,8 +160,14 @@ namespace CULimbGrafting
 
         public override Minigame.HandSpriteType HandType()
         {
-            return Minigame.HandSpriteType.Grasp;
-            //return Minigame.HandSpriteType.Tweezers;
+            if (this.stage < 2)
+            {
+                return Minigame.HandSpriteType.Grasp;
+            }
+            else
+            {
+                return Minigame.HandSpriteType.Tweezers;
+            }
         }
 
         public override string GuideLocaleString()
@@ -159,10 +175,20 @@ namespace CULimbGrafting
             return "Align the new limb with the stub.";
         }
 
-        public AttachLimbMinigame(Limb limb, Item item)
+        public AttachLimbMinigame(Limb targetLimb, Limb baseLimb, Item item)
         {
-            this.limb = limb;
+            this.targetLimb = targetLimb;
+            this.baseLimb = baseLimb;
             this.item = item;
+        }
+
+        private void endMinigameSuccess()
+        {
+            Minigame.game.EndMinigame();
+            this.baseLimb.bleedAmount *= 0.5f;
+            this.baseLimb.pain += 10f;
+            this.baseLimb.body.bloodVolume -= 10f * (this.baseLimb.body.bloodScale + 0.05f);
+            LimbUtilities.attachFleshLimb(this.targetLimb, this.item);
         }
 
         //// blueWire

@@ -13,27 +13,11 @@ namespace CULimbGrafting
         public static string[] charDeadLimbIdsLookup = { "expielimbdead", "milkylimbdead", "dunelimbdead", "orangelimbdead" };
         public static void tryAttachFleshLimb(Limb limb, Item item)
         {
-            MinigameBase.main.StartMinigame(new AttachLimbMinigame(limb, item), null);
-        }
-        public static void attachFleshLimb(Limb limb, Item item)
-        {
-
-            //if (CUCoreMinigames.TryStartDefinition(() => new AttachLimbMinigame()))
-            //{
-            //    Plugin.Logger.LogInfo($"Succeeded?");
-            //}
-            //else
-            //{
-            //    Plugin.Logger.LogInfo($"Failed");
-            //}
             if (!limb.isAbdomen && !limb.isVital)
             {
                 PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisbody"), false);
                 return;
             }
-
-            bool isDecayed = ItemRegistry.GetCustomData(item, "isDecayed", 0f) == 1f;
-            int limbCharType = (int)(ItemRegistry.GetCustomData(item, "limbCharType", 0f));
 
             foreach (Limb connectedLimb in limb.connectedLimbs)
             {
@@ -41,55 +25,15 @@ namespace CULimbGrafting
                 {
                     limb.body.DoGoreSound();
 
+                    //Change to 12 later
                     int requiredInt = 6;
-                    if (limb.body.skills.INT < requiredInt && UnityEngine.Random.value > (float)limb.body.skills.INT / (float)requiredInt * 0.4f)
+                    if (limb.body.skills.INT < requiredInt)
                     {
-                        limb.skinHealth -= 8f;
-                        limb.muscleHealth -= 5f;
-                        limb.pain += 10f;
-                        limb.bleedAmount += 2f;
                         PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisfail").Replace("<>", requiredInt.ToString()), false);
                         return;
                     }
 
-                    limb.bleedAmount *= 0.5f;
-                    limb.pain += 10f;
-                    //Plugin.Logger.LogInfo($"LIMB Blood volume pre: {limb.body.bloodVolume}");
-                    limb.body.bloodVolume -= 10f * (limb.body.bloodScale + 0.05f);
-                    //Plugin.Logger.LogInfo($"LIMB Blood volume post: {limb.body.bloodVolume}");
-                    connectedLimb.Reattach();
-                    Sound.Play("gore", limb.body.transform.position, false, true, null, 1f, 1f, false, false);
-
-                    foreach (Limb lowerLimb in TourniquetScript.GetLowerLimbs(connectedLimb, null))
-                    {
-                        limbApplyCharacterStats(lowerLimb, limbCharType);
-
-                        if (lowerLimb == connectedLimb)
-                        {
-                            lowerLimb.broken = true;
-                            lowerLimb.MakeBoneSprite();
-                            Sound.Play("BoneBreak" + UnityEngine.Random.Range(1, 4), limb.body.transform.position);
-                            lowerLimb.boneHealTimer = 100f;
-                            lowerLimb.bleedAmount += 12f;
-                            lowerLimb.pain = 15f;
-                            lowerLimb.skinHealth -= 30f;
-                            lowerLimb.muscleHealth -= 60f;
-                        }
-                        else
-                        {
-                            lowerLimb.skinHealth = 80f;
-                            lowerLimb.muscleHealth = 50f;
-                        }
-                        if (isDecayed)
-                        {
-                            lowerLimb.skinHealth = 0;
-                            lowerLimb.muscleHealth = 0;
-                            lowerLimb.infected = true;
-                            lowerLimb.infectionAmount = 100f;
-                            lowerLimb.GetStatus<LimbNecrosisStatus>().hasNecrosed = true;
-                        }
-                    }
-                    UnityEngine.Object.Destroy(item.gameObject);
+                    MinigameBase.main.StartMinigame(new AttachLimbMinigame(connectedLimb, limb, item), null);
                     return;
                 }
             }
@@ -99,6 +43,46 @@ namespace CULimbGrafting
                 return;
             }
             PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisleg"), false);
+        }
+        public static void attachFleshLimb(Limb limb, Item item)
+        {
+
+            bool isDecayed = ItemRegistry.GetCustomData(item, "isDecayed", 0f) == 1f;
+            int limbCharType = (int)(ItemRegistry.GetCustomData(item, "limbCharType", 0f));
+
+            limb.Reattach();
+            Sound.Play("gore", limb.body.transform.position, false, true, null, 1f, 1f, false, false);
+
+            foreach (Limb lowerLimb in TourniquetScript.GetLowerLimbs(limb, null))
+            {
+                limbApplyCharacterStats(lowerLimb, limbCharType);
+
+                if (lowerLimb == limb)
+                {
+                    lowerLimb.broken = true;
+                    lowerLimb.MakeBoneSprite();
+                    Sound.Play("BoneBreak" + UnityEngine.Random.Range(1, 4), limb.body.transform.position);
+                    lowerLimb.boneHealTimer = 100f;
+                    lowerLimb.bleedAmount += 12f;
+                    lowerLimb.pain = 15f;
+                    lowerLimb.skinHealth -= 30f;
+                    lowerLimb.muscleHealth -= 60f;
+                }
+                else
+                {
+                    lowerLimb.skinHealth = 80f;
+                    lowerLimb.muscleHealth = 50f;
+                }
+                if (isDecayed)
+                {
+                    lowerLimb.skinHealth = 0;
+                    lowerLimb.muscleHealth = 0;
+                    lowerLimb.infected = true;
+                    lowerLimb.infectionAmount = 100f;
+                    lowerLimb.GetStatus<LimbNecrosisStatus>().hasNecrosed = true;
+                }
+            }
+            UnityEngine.Object.Destroy(item.gameObject);
         }
 
         public static void limbToYellowFlesh(Body body, Item item)
