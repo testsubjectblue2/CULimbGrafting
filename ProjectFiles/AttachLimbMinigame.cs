@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-//I'm aware that this thing is a hot mess.
+//I'm aware that this thing is a hot mess, but at least it works :)
 //If you're looking at this as an example for some reason, please don't lol.
 namespace CULimbGrafting
 {

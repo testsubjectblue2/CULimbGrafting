@@ -127,6 +127,7 @@ namespace CULimbGrafting
             }
         }
 
+        //I hate these functions. But I couldn't come up with a better way to do it.
         public static void limbApplyCharacterStats(Limb limb, int charType, bool applySprite = true)
         {
             if (applySprite)
@@ -141,13 +142,13 @@ namespace CULimbGrafting
                 }
             }
 
+            //Wanted to use a table of function pointers. But C# made it seem like more trouble than it was worth.
             switch (charType)
             {
                 //Amputated or prosthetic
                 case -1:
                     limbApplyProstheticStats(limb);
                     break;
-
                 case 0:
                     limbApplyExpieStats(limb);
                     break;

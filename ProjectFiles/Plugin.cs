@@ -160,6 +160,11 @@ namespace CULimbGrafting
             });
         }
 
+        //Steps to add a new limb type
+        //1. Modify LimbUtilities.limbApplyCharacterStats() and create a function for applying the new character limb traits.
+        //2. Create limb items for dead and alive versions of the limb.
+        //3. Add new addtional sprite table for the character.
+        //4. Add the new limb items to the lookup tables for limb item IDs
         private void registerItems()
         {
             Sprite antiNecroticSyringeSprite = AssetLoader.LoadEmbeddedSprite("Images.antinecroticSyringe.png");

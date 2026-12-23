@@ -70,6 +70,7 @@ namespace CULimbGrafting
                 {
                     int limbLength = 0;
                     bool limbHasNecrosis = false;
+                    int limbcharType = __instance.limb.GetStatus<LimbCharStatus>().limbCharType;
                     foreach (Limb limb in TourniquetScript.GetLowerLimbs(__instance.limb, null))
                     {
                         if (!limb.dismembered && !limb.prostheticInfo.hasProsthetic)
@@ -88,11 +89,11 @@ namespace CULimbGrafting
                         {
                             if (limbHasNecrosis)
                             {
-                                CustomInstantiate.InstantiateReturn("expielimbdead", __instance.limb.transform.position, Quaternion.Euler(0f, 0f, UnityEngine.Random.value * 360f));
+                                CustomInstantiate.InstantiateReturn(LimbUtilities.charDeadLimbIdsLookup[limbcharType], __instance.limb.transform.position, Quaternion.Euler(0f, 0f, UnityEngine.Random.value * 360f));
                             }
                             else
                             {
-                                CustomInstantiate.InstantiateReturn("expielimbliving", __instance.limb.transform.position, Quaternion.Euler(0f, 0f, UnityEngine.Random.value * 360f));
+                                CustomInstantiate.InstantiateReturn(LimbUtilities.charLivingLimbIdsLookup[limbcharType], __instance.limb.transform.position, Quaternion.Euler(0f, 0f, UnityEngine.Random.value * 360f));
                             }
                         }
                         else
