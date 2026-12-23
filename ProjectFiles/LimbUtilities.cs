@@ -13,6 +13,16 @@ namespace CULimbGrafting
         public static string[] charDeadLimbIdsLookup = { "expielimbdead", "milkylimbdead", "dunelimbdead", "orangelimbdead" };
         public static void tryAttachFleshLimb(Limb limb, Item item)
         {
+            Item tweezers;
+            limb.body.FindByIdThorough("tweezers", out tweezers);
+            Item suture;
+            limb.body.FindByIdThorough("medicalsuture", out suture);
+            if (tweezers == null || suture == null || suture.condition < 0.25)
+            {
+                PlayerCamera.main.DoAlert(Locale.GetOther("You require tweezers and a medical suture (25%) to attach a limb!"), false);
+                return;
+            }
+
             if (!limb.isAbdomen && !limb.isVital)
             {
                 PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisbody"), false);
@@ -33,7 +43,7 @@ namespace CULimbGrafting
                         return;
                     }
 
-                    MinigameBase.main.StartMinigame(new AttachLimbMinigame(connectedLimb, limb, item), null);
+                    MinigameBase.main.StartMinigame(new AttachLimbMinigame(connectedLimb, limb, item, tweezers, suture), null);
                     return;
                 }
             }
@@ -64,7 +74,7 @@ namespace CULimbGrafting
                     Sound.Play("BoneBreak" + UnityEngine.Random.Range(1, 4), limb.body.transform.position);
                     lowerLimb.boneHealTimer = 100f;
                     lowerLimb.bleedAmount += 12f;
-                    lowerLimb.pain = 15f;
+                    lowerLimb.pain += 30f;
                     lowerLimb.skinHealth -= 30f;
                     lowerLimb.muscleHealth -= 60f;
                 }
@@ -72,6 +82,7 @@ namespace CULimbGrafting
                 {
                     lowerLimb.skinHealth = 80f;
                     lowerLimb.muscleHealth = 50f;
+                    lowerLimb.pain += 5f;
                 }
                 if (isDecayed)
                 {

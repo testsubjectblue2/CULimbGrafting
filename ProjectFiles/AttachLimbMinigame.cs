@@ -11,7 +11,9 @@ namespace CULimbGrafting
     {
         public Limb targetLimb;
         public Limb baseLimb;
-        private Item item;
+        private Item limbItem;
+        private Item tweezersItem;
+        private Item sutureItem;
         private RectTransform currentlyHeld;
         private int currentBloodVessel = -1;
         private Vector2 heldOffset;
@@ -146,6 +148,15 @@ namespace CULimbGrafting
                 {
                     MiscUtilities.positionLine(this.bloodVesselLines[this.currentBloodVessel], bloodVesselEnds[this.currentBloodVessel].anchoredPosition, bloodVesselStarts[this.currentBloodVessel].anchoredPosition);
                     this.bloodVesselsConnected++;
+                    if (this.currentBloodVessel == 2)
+                    {
+                        this.baseLimb.pain += 40;
+                    }
+                    else
+                    {
+                        this.baseLimb.pain += 5;
+
+                    }
                     this.currentBloodVessel = -1;
                     Sound.Play($"gore{UnityEngine.Random.Range(1, 6)}", this.baseLimb.transform.position, false, true, null, 1f, 1f, false, false);
                     this.activeBloodVesselStart.GetComponent<Image>().raycastTarget = false;
@@ -203,20 +214,24 @@ namespace CULimbGrafting
             return "Align the new limb with the stub.";
         }
 
-        public AttachLimbMinigame(Limb targetLimb, Limb baseLimb, Item item)
+        public AttachLimbMinigame(Limb targetLimb, Limb baseLimb, Item limbItem, Item tweezersItem, Item sutureItem)
         {
             this.targetLimb = targetLimb;
             this.baseLimb = baseLimb;
-            this.item = item;
+            this.limbItem = limbItem;
+            this.tweezersItem = tweezersItem;
+            this.sutureItem = sutureItem;
         }
 
         private void endMinigameSuccess()
         {
             Minigame.game.EndMinigame();
             this.baseLimb.bleedAmount *= 0.5f;
-            this.baseLimb.pain += 10f;
+            this.baseLimb.pain += 20f;
             this.baseLimb.body.bloodVolume -= 10f * (this.baseLimb.body.bloodScale + 0.05f);
-            LimbUtilities.attachFleshLimb(this.targetLimb, this.item);
+            this.tweezersItem.condition -= 0.03f;
+            this.sutureItem.condition -= 0.25f;
+            LimbUtilities.attachFleshLimb(this.targetLimb, this.limbItem);
         }
 
         private void shiftLimbPartLeft(float shiftAmount)
@@ -239,11 +254,13 @@ namespace CULimbGrafting
             for (int i = 0; i < 5; i++)
             {
                 Color color = this.bloodVesselColors[i];
-                this.bloodVesselStarts[i] = MiscUtilities.createUIElement(Minigame.game.spawnedMiniGame, "bloodVesselStart", bloodVesselStartSprite, startsPos, 3f).GetComponent<RectTransform>();
+                Vector2 startPosModified = startsPos + new Vector2(0f, UnityEngine.Random.Range(-10f, 10f));
+                Vector2 endsPosModified = endsPos + new Vector2(0f, UnityEngine.Random.Range(-10f, 10f));
+                this.bloodVesselStarts[i] = MiscUtilities.createUIElement(Minigame.game.spawnedMiniGame, "bloodVesselStart", bloodVesselStartSprite, startPosModified, 3f).GetComponent<RectTransform>();
                 this.bloodVesselStarts[i].GetComponent<Image>().color = color;
-                this.bloodVesselEnds[i] = MiscUtilities.createUIElement(Minigame.game.spawnedMiniGame, "bloodVesselEnd", bloodVesselEndSprite, endsPos, 3f).GetComponent<RectTransform>();
+                this.bloodVesselEnds[i] = MiscUtilities.createUIElement(Minigame.game.spawnedMiniGame, "bloodVesselEnd", bloodVesselEndSprite, endsPosModified + new Vector2(0f, UnityEngine.Random.Range(-5f, 5f)), 3f).GetComponent<RectTransform>();
                 this.bloodVesselEnds[i].GetComponent<Image>().color = color;
-                this.bloodVesselLines[i] = MiscUtilities.createUIElementFromColor(Minigame.game.spawnedMiniGame, "bloodVesselLine", color, startsPos, new Vector2(0, 5)).GetComponent<RectTransform>();
+                this.bloodVesselLines[i] = MiscUtilities.createUIElementFromColor(Minigame.game.spawnedMiniGame, "bloodVesselLine", color, startPosModified, new Vector2(0, 5)).GetComponent<RectTransform>();
                 startsPos.y -= 100;
                 endsPos.y -= 100;
             }
