@@ -5,6 +5,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+//I'm aware that this thing is a hot mess.
+//If you're looking at this as an example for some reason, please don't lol.
 namespace CULimbGrafting
 {
     public class AttachLimbMinigame : Minigame
@@ -59,12 +61,14 @@ namespace CULimbGrafting
 
         public override void Start()
         {
+            //Create a Shrapnel minigame and then delete all of its objects.
             Minigame.game.CreateScreen("Special/ShrapnelMinigame");
-            
             for (int i = 0; i < Minigame.game.spawnedMiniGame.childCount; i++)
             {
                 UnityEngine.Object.Destroy(Minigame.game.spawnedMiniGame.GetChild(i).gameObject);
             }
+
+            //Create my own objects
             MiscUtilities.createUIElement(Minigame.game.spawnedMiniGame, "tweezers", AssetLoader.LoadEmbeddedSprite("images.Minigame.tweezers.png"), new Vector2(300f, -300f), 3f);
             this.limbStub = MiscUtilities.createUIElement(Minigame.game.spawnedMiniGame, "limbStub", AssetLoader.LoadEmbeddedSprite("images.Minigame.limbStub.png"), new Vector2(-450f, 50f), 5.5f).GetComponent<RectTransform>();
             this.limbPart = MiscUtilities.createUIElement(Minigame.game.spawnedMiniGame, "limbPart", AssetLoader.LoadEmbeddedSprite("images.Minigame.limbPart.png"), new Vector2(UnityEngine.Random.Range(700f, 900f), UnityEngine.Random.Range(-400, 400)), 5.5f).GetComponent<RectTransform>();
@@ -80,6 +84,7 @@ namespace CULimbGrafting
             {
                 foreach (RaycastResult raycastResult in uiCasts)
                 {
+                    //Grabbing the limb part
                     if (this.stage == 0)
                     {
                         if (raycastResult.gameObject.name == "limbPart")
@@ -88,6 +93,7 @@ namespace CULimbGrafting
                             this.heldOffset = this.currentlyHeld.anchoredPosition - Minigame.game.handPos;
                         }
                     }
+                    //Picking up the tweezers
                     if (this.stage == 1)
                     {
                         if (raycastResult.gameObject.name == "tweezers")
@@ -98,6 +104,7 @@ namespace CULimbGrafting
                             initializeBloodVessels();
                         }
                     }
+                    //Grabbing a blood vessel
                     if (this.stage == 2)
                     {
                         if (raycastResult.gameObject.name == "bloodVesselStart")
@@ -112,6 +119,7 @@ namespace CULimbGrafting
                             }
                         }
                     }
+                    //Grabbing a suture
                     if (this.stage == 3)
                     {
                         if (raycastResult.gameObject.name == "suture")
@@ -125,6 +133,8 @@ namespace CULimbGrafting
             if (this.currentlyHeld != null)
             {
                 this.currentlyHeld.anchoredPosition = Minigame.game.handPos + this.heldOffset;
+
+                //End stage 0 when the limb part is aligned with the limb stub.
                 if (this.stage == 0 && (Mathf.Abs(this.currentlyHeld.offsetMin.x - (this.limbStub.offsetMax.x - 150f)) < 5f) && (Mathf.Abs(this.limbStub.anchoredPosition.y - this.currentlyHeld.anchoredPosition.y) < 10f))
                 {
                     this.stage = 1;
@@ -132,6 +142,8 @@ namespace CULimbGrafting
                     this.currentlyHeld = null;
                     Minigame.game.guideText.text = "Pick up the tweezers.";
                 }
+
+                //Place down the suture when it's in the proper place
                 if (this.stage == 3 && (Mathf.Abs(this.currentlyHeld.anchoredPosition.x + (140f - sutureLineOffset)) < 5f) && (this.currentlyHeld.anchoredPosition.y < 280f && this.currentlyHeld.anchoredPosition.y > -175f))
                 {
                     this.currentlyHeld.GetComponent<Image>().raycastTarget = false;
@@ -141,9 +153,13 @@ namespace CULimbGrafting
                     shiftLimbPartLeft(15);
                 }
             }
+
+            //Handle blood vessel updates
             if (this.stage == 2 && this.currentBloodVessel != -1)
             {
                 MiscUtilities.positionLine(this.bloodVesselLines[this.currentBloodVessel], Minigame.game.handPos, bloodVesselStarts[this.currentBloodVessel].anchoredPosition);
+
+                //Connect blood vessel if within 5 units of its ending point.
                 if (Vector2.Distance(Minigame.game.handPos, bloodVesselEnds[this.currentBloodVessel].anchoredPosition) < 5f)
                 {
                     MiscUtilities.positionLine(this.bloodVesselLines[this.currentBloodVessel], bloodVesselEnds[this.currentBloodVessel].anchoredPosition, bloodVesselStarts[this.currentBloodVessel].anchoredPosition);
@@ -163,6 +179,8 @@ namespace CULimbGrafting
                     this.activeBloodVesselStart = null;
                 }
             }
+
+            //Finish stage 2 once all blood vessels are connected.
             if (this.stage == 2 && this.bloodVesselsConnected == 5)
             {
                 this.stage = 3;
@@ -173,10 +191,14 @@ namespace CULimbGrafting
                     sutures[i].SetParent(Minigame.game.spawnedMiniGame);
                 }
             }
+
+            //Finish stage 3 and end the minigame once all sutures are in place.
             if (this.stage == 3 && this.suturesPlaced == 4)
             {
                 endMinigameSuccess();
             }
+
+            //Drop shit when the player lets go.
             if (Minigame.game.handStoppedClicking)
             {
                 if (stage == 2 && this.currentBloodVessel != -1)
