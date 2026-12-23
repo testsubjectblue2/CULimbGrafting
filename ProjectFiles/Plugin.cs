@@ -141,7 +141,7 @@ namespace CULimbGrafting
                     Icon = NecrosisIcon,
                     Color = Color.white,
                     TooltipName = "Necrosis",
-                    TooltipDescription = "Your " + limb.fullName + " has necrosed. It will not heal naturally and will spread infections quickly to surrounding limbs."
+                    TooltipDescription = "Your " + limb.fullName + " has necrosed. It will not heal naturally and will spread infections quickly to surrounding limbs. Sepsis is rising rapidly."
                 };
             });
 

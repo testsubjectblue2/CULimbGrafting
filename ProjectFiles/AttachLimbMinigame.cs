@@ -30,6 +30,7 @@ namespace CULimbGrafting
         private RectTransform[] bloodVesselEnds = new RectTransform[5];
         private RectTransform[] bloodVesselLines = new RectTransform[5];
         private RectTransform[] sutures = new RectTransform[4];
+        private List<float> sutureYPositions = new List<float>();
         private Color[] bloodVesselColors = { new Color(0.847f, 0.46666f, 0.46666f), new Color(0.4157f, 0.5137f, 0.75686f), new Color(0.53333f, 0.749f, 0.41176f), new Color(0.847f, 0.46666f, 0.46666f), new Color(0.4157f, 0.5137f, 0.75686f) };
 
         private void printChildren()
@@ -144,13 +145,27 @@ namespace CULimbGrafting
                 }
 
                 //Place down the suture when it's in the proper place
-                if (this.stage == 3 && (Mathf.Abs(this.currentlyHeld.anchoredPosition.x + (140f - sutureLineOffset)) < 5f) && (this.currentlyHeld.anchoredPosition.y < 280f && this.currentlyHeld.anchoredPosition.y > -175f))
+                if (this.stage == 3 && (Mathf.Abs(this.currentlyHeld.anchoredPosition.x + (140f - sutureLineOffset)) < 5f))
                 {
-                    this.currentlyHeld.GetComponent<Image>().raycastTarget = false;
-                    this.currentlyHeld = null;
-                    Sound.Play("prosthesisrepair", Vector2.zero, true, false, null, 1f, 1f, true, false);
-                    suturesPlaced++;
-                    shiftLimbPartLeft(15);
+                    int sutureSlot = -1;
+                    for (int i = 0; i < this.sutureYPositions.Count; i++)
+                    {
+                        if (Mathf.Abs(this.currentlyHeld.anchoredPosition.y - this.sutureYPositions[i]) < 25f)
+                        {
+                            sutureSlot = i;
+                            this.sutureYPositions.RemoveAt(i);
+                            break;
+                        }
+                    }
+
+                    if (sutureSlot != -1)
+                    {
+                        this.currentlyHeld.GetComponent<Image>().raycastTarget = false;
+                        this.currentlyHeld = null;
+                        Sound.Play("prosthesisrepair", Vector2.zero, true, false, null, 1f, 1f, true, false);
+                        suturesPlaced++;
+                        shiftLimbPartLeft(15);
+                    }
                 }
             }
 
@@ -187,8 +202,9 @@ namespace CULimbGrafting
                 Minigame.game.guideText.text = "Place the medical sutures across the gap.";
                 for (int i = 0; i < 4; i++)
                 {
-                    sutures[i].SetParent(null);
-                    sutures[i].SetParent(Minigame.game.spawnedMiniGame);
+                    this.sutures[i].SetParent(null);
+                    this.sutures[i].SetParent(Minigame.game.spawnedMiniGame);
+                    this.sutureYPositions.Add((this.bloodVesselStarts[i].anchoredPosition.y + this.bloodVesselStarts[i + 1].anchoredPosition.y) / 2);
                 }
             }
 

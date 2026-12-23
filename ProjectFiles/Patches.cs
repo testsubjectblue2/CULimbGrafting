@@ -116,7 +116,7 @@ namespace CULimbGrafting
             static void UpdatePostfix(Body __instance)
             {
                 int numNecroticLimbs = 0;
-                float maxMood = 100;
+                //float maxMood = 100;
                 BodyBloodStatus bloodStatuts = __instance.GetStatus<BodyBloodStatus>();
                 __instance.bloodScale = bloodStatuts.bloodScaleBase;
 
@@ -132,20 +132,21 @@ namespace CULimbGrafting
                         __instance.bloodScale -= 0.016666666f * bloodStatuts.bloodScaleBase;
                     }
 
-                    if (limb.dismembered)
-                    {
-                        maxMood -= 5;
-                    }
-                    else if (limb.prostheticInfo.hasProsthetic)
-                    {
-                        maxMood -= 3;
-                    }
+                    //if (limb.dismembered)
+                    //{
+                    //    maxMood -= 5;
+                    //}
+                    //else if (limb.prostheticInfo.hasProsthetic)
+                    //{
+                    //    maxMood -= 3;
+                    //}
                 }
 
-                if (__instance.happiness > maxMood)
-                {
-                    __instance.happiness = maxMood;
-                }
+                //Not sure if I should include this.
+                //if (__instance.happiness > maxMood)
+                //{
+                //    __instance.happiness = maxMood;
+                //}
 
                 Sprite necrosisIcon = AssetLoader.LoadEmbeddedSprite("Images.NecrosisMoodle.png");
                 if (numNecroticLimbs > 0)
