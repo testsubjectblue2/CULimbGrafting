@@ -163,6 +163,10 @@ namespace CULimbGrafting
                     __instance.bloodVolume = bloodStatuts.prevBloodVolume + ((__instance.bloodVolume - bloodStatuts.prevBloodVolume) / __instance.bloodScale);
                     bloodStatuts.prevBloodVolume = __instance.bloodVolume;
                 }
+                //Plugin.bullshit.transform.SetParent(PlayerCamera.main.body.limbs[0].transform);
+                //Plugin.Logger.LogInfo($"Bullshit posBase: {Plugin.bullshit.transform.position}");
+                //Plugin.bullshit.SetPosition(0, __instance.limbs[0].transform.position);
+                //Plugin.bullshit.SetPosition(1, __instance.limbs[14].transform.position);
             }
             [HarmonyPatch(nameof(Body.Awake))]
             [HarmonyPostfix]
@@ -180,6 +184,21 @@ namespace CULimbGrafting
                 BodyBloodStatus bloodStatuts = __instance.GetStatus<BodyBloodStatus>();
                 bloodStatuts.prevBloodVolume = 100f;
                 bloodStatuts.bloodScaleBase = __instance.bloodScale;
+
+                //GameObject gameObject = (GameObject)UnityEngine.Object.Instantiate(Resources.Load("Special/PickupLine"), Vector2.zero, Quaternion.identity);
+                //Plugin.bullshit = MiscUtilities.createLineRenderer(null, "bloodVesselLine", new Color(0f, 0f, 1f), new Vector3(-10f, 0f, 0f), new Vector3(10f, 0f, 0f));
+                //Plugin.Logger.LogInfo($"Bullshit posBase: {Plugin.bullshit.transform.position}");
+                //Plugin.bullshit.transform.SetParent(PlayerCamera.main.body.limbs[0].transform);
+                //Vector2 startsPos = new Vector2(-173.56f, 250.00f);
+                //Vector2 endsPos = new Vector2(-115.00f, 250.00f);
+                //for (int i = 0; i < 5; i++)
+                //{
+                //    MiscUtilities.createLineRenderer(null, "bloodVesselLine", new Color(0f, 0f, 1f), new Vector3(startsPos.x, startsPos.y, 1f), new Vector3(endsPos.x, endsPos.y, 1f));
+                //    //Minigame.game.spawnedMiniGame.
+                //    //this.bloodVesselEnds[i].GetComponent<CanvasRenderer>()
+                //    startsPos.y -= 100;
+                //    endsPos.y -= 100;
+                //}
             }
 
             [HarmonyPatch(nameof(Body.HandlePeriodicChecks))]

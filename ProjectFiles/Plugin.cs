@@ -32,6 +32,7 @@ namespace CULimbGrafting
         internal static new ManualLogSource Logger;
         private readonly Harmony _harmony = new(ModGUID);
         public static Plugin Instance { get; private set; } = null!;
+        //public static LineRenderer bullshit;
 
         public void Awake()
         {
