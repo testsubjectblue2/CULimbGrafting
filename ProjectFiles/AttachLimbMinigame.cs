@@ -202,9 +202,11 @@ namespace CULimbGrafting
                 Minigame.game.guideText.text = "Place the medical sutures across the gap.";
                 for (int i = 0; i < 4; i++)
                 {
+                    Vector2 prevPos = this.sutures[i].anchoredPosition;
                     this.sutures[i].SetParent(null);
                     this.sutures[i].SetParent(Minigame.game.spawnedMiniGame);
                     this.sutureYPositions.Add((this.bloodVesselStarts[i].anchoredPosition.y + this.bloodVesselStarts[i + 1].anchoredPosition.y) / 2);
+                    this.sutures[i].anchoredPosition = prevPos;
                 }
             }
 
