@@ -307,11 +307,6 @@ namespace CULimbGrafting
 
         public static void initializeOrangeLimbSprites(Sprite[] array)
         {
-            //for (int i = 0; i < array.Length; i++)
-            //{
-            //    Plugin.Logger.LogInfo($"Index {i}, sprite: {array[i].name}");
-            //}
-
             //Up Arms
             Sprite orangeUpArm = AssetLoader.LoadEmbeddedSprite("Images.OrangeSprites.orangeUpArm.png");
             array[3] = orangeUpArm;

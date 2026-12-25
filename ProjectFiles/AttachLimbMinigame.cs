@@ -81,6 +81,10 @@ namespace CULimbGrafting
 
         public override void Update(List<RaycastResult> uiCasts)
         {
+            if (!this.limbItem)
+            {
+                Minigame.game.EndMinigame();
+            }
             if (Minigame.game.handStartedClicking)
             {
                 foreach (RaycastResult raycastResult in uiCasts)

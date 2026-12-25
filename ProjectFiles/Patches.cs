@@ -564,6 +564,17 @@ namespace CULimbGrafting
         [HarmonyPatch(typeof(CorpseScript))]
         internal static class CorpseScriptPatches
         {
+            [HarmonyPatch(nameof(CorpseScript.Awake))]
+            [HarmonyPrefix]
+            static void AwakePrefix(CorpseScript __instance)
+            {
+                if (!__instance.animalCorpse)
+                {
+                    int length = __instance.startSprites.Length;
+                    Array.Resize(ref __instance.startSprites, length + 1);
+                    __instance.startSprites[length] = AssetLoader.LoadEmbeddedSprite("Images.DuneCorpse.png"); 
+                }
+            }
             [HarmonyPatch(nameof(CorpseScript.Start))]
             [HarmonyPostfix]
             static void StartPostfix(CorpseScript __instance)
