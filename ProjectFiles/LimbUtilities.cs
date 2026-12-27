@@ -187,10 +187,10 @@ namespace CULimbGrafting
             LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
             limbCharStatus.limbCharType = 1;
             limbCharStatus.armor = 0f;
-            limbCharStatus.insulation = 0.01f;
+            limbCharStatus.insulation = 0.02f;
             if (limbIsArm(limb))
             {
-                limbCharStatus.bonusStrength = -0.1f;
+                limbCharStatus.bonusStrength = -0.15f;
             }
             else
             {
@@ -258,7 +258,7 @@ namespace CULimbGrafting
             LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
             limbCharStatus.limbCharType = 3;
             limbCharStatus.armor = 0f;
-            limbCharStatus.insulation = 0.05f;
+            limbCharStatus.insulation = 0.01f;
             if (limbIsArm(limb))
             {
                 limbCharStatus.bonusStrength = 0.15f;

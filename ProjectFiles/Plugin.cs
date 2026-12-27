@@ -25,8 +25,8 @@ namespace CULimbGrafting
     [BepInDependency("net.cucorelib", BepInDependency.DependencyFlags.HardDependency)] 
     public class Plugin : BaseUnityPlugin
     {
-        public const string ModGUID = "com.testsubjectblue2.first";
-        public const string ModName = "First";
+        public const string ModGUID = "com.testsubjectblue2.limbGrafting";
+        public const string ModName = "Limb Grafting";
         public const string ModVersion = "1.0.0";
 
         internal static new ManualLogSource Logger;
@@ -50,6 +50,7 @@ namespace CULimbGrafting
             registerLimbIcons();
             registerKeybinds();
 
+            //CUCoreUtils.awaitMainMenu(1f);
         }
 
         private void initializeLookupTables()

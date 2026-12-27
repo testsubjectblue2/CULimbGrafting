@@ -659,6 +659,81 @@ namespace CULimbGrafting
             }
         }
 
+        static AdaptiveButton newButton;
+        static bool createdNew = false;
+
+        [HarmonyPatch(typeof(AdaptiveButton))]
+        internal static class AdaptiveButtonPatches
+        {
+            [HarmonyPatch(nameof(AdaptiveButton.Start))]
+            [HarmonyPostfix]
+            static void StartPostfix(AdaptiveButton __instance)
+            {
+                if (__instance.action == AdaptiveButton.MenuAction.Settings)
+                {
+                    //__instance.rect.anchoredPosition = new Vector2(100f, 100f);
+                    //MiscUtilities.printComponents(__instance.gameObject);
+                    //Plugin.Logger.LogInfo($"Overlay name: {__instance.overlay.name}");
+                    GameObject newButton = MiscUtilities.createUIElement(__instance.transform.parent, "AchievementButton", AssetLoader.LoadEmbeddedSprite("images.Achievements.star.png"), new Vector2(-340f, 480f), 1.5f);
+                    //AdaptiveButton newAdaptiveButton = newButton.AddComponent<AdaptiveButton>();
+                    //newAdaptiveButton.action = AdaptiveButton.MenuAction.Settings;
+                    //newAdaptiveButton.overlay = __instance.overlay;
+                    //newAdaptiveButton.text = __instance.text;
+                    //newAdaptiveButton.overlay = UnityEngine.Object.Instantiate(__instance.overlay, newButton.transform);
+                    //newAdaptiveButton.overlay.sprite = AssetLoader.LoadEmbeddedSprite("images.Achievements.tweezers.png");
+                    //newAdaptiveButton.overlay.color = Color.red;
+                    //newAdaptiveButton.text.text = "TEST";
+                    //if (!createdNew)
+                    //{
+                    //    Plugin.Logger.LogInfo($"Ah!");
+                    //    GameObject newButton = UnityEngine.Object.Instantiate(__instance.gameObject, __instance.transform.parent);
+                    //    createdNew = true;
+                    //    newButton.transform.position = newButton.transform.position - new Vector3(100f, 100f, 0);
+                    //    newButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(100f, 100f);
+                    //    newButton.GetComponent<Image>().sprite = AssetLoader.LoadEmbeddedSprite("images.Achievements.tweezers.png");
+                    //    //newButton.GetComponent<Image>().positionWithLayout = new Vector3(100f, 100f, 0);
+                    //    newButton.GetComponent<AdaptiveButton>().overlay.sprite = AssetLoader.LoadEmbeddedSprite("images.Achievements.tweezers.png");
+                    //}
+
+                    //if (newButton == null)
+                    //{
+                    //    Plugin.Logger.LogInfo($"NULL!");
+                    //}
+                    //Plugin.Logger.LogInfo($"Ah2!");
+                    //newButton.name = "achiementsButton";
+                    //Plugin.Logger.LogInfo($"Ah3!");
+                    //newButton.rect.anchoredPosition = Vector2.zero;
+                    //Plugin.Logger.LogInfo($"Ah4!");
+                    //newButton.overlay.sprite = AssetLoader.LoadEmbeddedSprite("images.Achievements.tweezers.png");
+                    //Plugin.Logger.LogInfo($"Ah5!");
+                }
+                //Plugin.Logger.LogInfo($"--- Logging AdaptiveButton objects ---");
+                //MiscUtilities.printChildren(__instance.gameObject);
+                //if (__instance.transform.parent)
+                //{
+                //    Plugin.Logger.LogInfo($"--- Logging AdaptiveButton parent components ---");
+                //    MiscUtilities.printComponents(__instance.transform.parent.gameObject);
+                //    Plugin.Logger.LogInfo($"--- Logging AdaptiveButton parent child objects ---");
+                //    MiscUtilities.printChildren(__instance.transform.parent.gameObject);
+                //}
+                //if (__instance.transform.parent.parent)
+                //{
+                //    Plugin.Logger.LogInfo($"--- Logging AdaptiveButton parent LEVEL 2 components ---");
+                //    MiscUtilities.printComponents(__instance.transform.parent.parent.gameObject);
+                //    Plugin.Logger.LogInfo($"--- Logging AdaptiveButton parent LEVEL 2 child objects ---");
+                //    MiscUtilities.printChildren(__instance.transform.parent.parent.gameObject);
+                //}
+                //if (__instance.transform.parent.parent.parent)
+                //{
+                //    Plugin.Logger.LogInfo($"--- Logging AdaptiveButton parent LEVEL 3 components ---");
+                //    MiscUtilities.printComponents(__instance.transform.parent.parent.parent.gameObject);
+                //    Plugin.Logger.LogInfo($"--- Logging AdaptiveButton parent LEVEL 3 child objects ---");
+                //    MiscUtilities.printChildren(__instance.transform.parent.parent.parent.gameObject);
+                //}
+                //MiscUtilities.printComponents(__instance.)
+            }
+        }
+
         //[HarmonyPatch(typeof(BuildingEntity))]
         //internal static class BuildingEntityPatches
         //{

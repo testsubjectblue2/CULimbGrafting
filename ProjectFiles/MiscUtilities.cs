@@ -127,5 +127,54 @@ namespace CULimbGrafting
             transform.rotation = Quaternion.identity;
             transform.Rotate(new Vector3(0f, 0f, Mathf.Atan(diff.y / diff.x) * 180 / Mathf.PI));
         }
+
+        public static void printChildren(GameObject gameObject)
+        {
+            for (int i = 0; i < gameObject.transform.childCount; i++)
+            {
+                Plugin.Logger.LogInfo($"Child {i}: {gameObject.name}");
+                for (int j = 0; j < gameObject.GetComponentCount(); j++)
+                {
+                    Plugin.Logger.LogInfo($"    Compnent {j}: {gameObject.GetComponentAtIndex(j).GetType()}");
+                    //if (gameObject.GetComponentAtIndex(j).GetType() == typeof(RectTransform))
+                    //{
+                    //    RectTransform transform = gameObject.GetComponentAtIndex(j).GetComponent<RectTransform>();
+                    //    Plugin.Logger.LogInfo($"        anchoredPosition: {transform.anchoredPosition}");
+                    //    Plugin.Logger.LogInfo($"        anchoredPosition3D: {transform.anchoredPosition3D}");
+                    //    Plugin.Logger.LogInfo($"        anchorMax: {transform.anchorMax}");
+                    //    Plugin.Logger.LogInfo($"        anchorMin: {transform.anchorMin}");
+                    //    Plugin.Logger.LogInfo($"        drivenByObject: {transform.drivenByObject}");
+                    //    Plugin.Logger.LogInfo($"        offsetMax: {transform.offsetMax}");
+                    //    Plugin.Logger.LogInfo($"        offsetMin: {transform.offsetMin}");
+                    //    Plugin.Logger.LogInfo($"        pivot: {transform.pivot}");
+                    //    Plugin.Logger.LogInfo($"        rect: {transform.rect}");
+                    //    Plugin.Logger.LogInfo($"        sizeDelta: {transform.sizeDelta}");
+                    //}
+                }
+            }
+        }
+
+        public static void printComponents(GameObject gameObject)
+        {
+            Plugin.Logger.LogInfo($"Components for: {gameObject.name}");
+            for (int j = 0; j < gameObject.GetComponentCount(); j++)
+            {
+                Plugin.Logger.LogInfo($"    Compnent {j}: {gameObject.GetComponentAtIndex(j).GetType()}");
+                //if (gameObject.GetComponentAtIndex(j).GetType() == typeof(RectTransform))
+                //{
+                //    RectTransform transform = gameObject.GetComponentAtIndex(j).GetComponent<RectTransform>();
+                //    Plugin.Logger.LogInfo($"        anchoredPosition: {transform.anchoredPosition}");
+                //    Plugin.Logger.LogInfo($"        anchoredPosition3D: {transform.anchoredPosition3D}");
+                //    Plugin.Logger.LogInfo($"        anchorMax: {transform.anchorMax}");
+                //    Plugin.Logger.LogInfo($"        anchorMin: {transform.anchorMin}");
+                //    Plugin.Logger.LogInfo($"        drivenByObject: {transform.drivenByObject}");
+                //    Plugin.Logger.LogInfo($"        offsetMax: {transform.offsetMax}");
+                //    Plugin.Logger.LogInfo($"        offsetMin: {transform.offsetMin}");
+                //    Plugin.Logger.LogInfo($"        pivot: {transform.pivot}");
+                //    Plugin.Logger.LogInfo($"        rect: {transform.rect}");
+                //    Plugin.Logger.LogInfo($"        sizeDelta: {transform.sizeDelta}");
+                //}
+            }
+        }
     }
 }

@@ -33,33 +33,6 @@ namespace CULimbGrafting
         private List<float> sutureYPositions = new List<float>();
         private Color[] bloodVesselColors = { new Color(0.847f, 0.46666f, 0.46666f), new Color(0.4157f, 0.5137f, 0.75686f), new Color(0.53333f, 0.749f, 0.41176f), new Color(0.847f, 0.46666f, 0.46666f), new Color(0.4157f, 0.5137f, 0.75686f) };
 
-        private void printChildren()
-        {
-            for (int i = 0; i < Minigame.game.spawnedMiniGame.childCount; i++)
-            {
-                GameObject gameObject = Minigame.game.spawnedMiniGame.GetChild(i).gameObject;
-                Plugin.Logger.LogInfo($"Child {i}: {gameObject.name}");
-                for (int j = 0; j < gameObject.GetComponentCount(); j++)
-                {
-                    Plugin.Logger.LogInfo($"    Compnent {j}: {gameObject.GetComponentAtIndex(j).GetType()}");
-                    if (gameObject.GetComponentAtIndex(j).GetType() == typeof(RectTransform))
-                    {
-                        RectTransform transform = gameObject.GetComponentAtIndex(j).GetComponent<RectTransform>();
-                        Plugin.Logger.LogInfo($"        anchoredPosition: {transform.anchoredPosition}");
-                        Plugin.Logger.LogInfo($"        anchoredPosition3D: {transform.anchoredPosition3D}");
-                        Plugin.Logger.LogInfo($"        anchorMax: {transform.anchorMax}");
-                        Plugin.Logger.LogInfo($"        anchorMin: {transform.anchorMin}");
-                        Plugin.Logger.LogInfo($"        drivenByObject: {transform.drivenByObject}");
-                        Plugin.Logger.LogInfo($"        offsetMax: {transform.offsetMax}");
-                        Plugin.Logger.LogInfo($"        offsetMin: {transform.offsetMin}");
-                        Plugin.Logger.LogInfo($"        pivot: {transform.pivot}");
-                        Plugin.Logger.LogInfo($"        rect: {transform.rect}");
-                        Plugin.Logger.LogInfo($"        sizeDelta: {transform.sizeDelta}");
-                    }
-                }
-            }
-        }
-
         public override void Start()
         {
             //Create a Shrapnel minigame and then delete all of its objects.
