@@ -673,8 +673,9 @@ namespace CULimbGrafting
                 {
                     //__instance.rect.anchoredPosition = new Vector2(100f, 100f);
                     //MiscUtilities.printComponents(__instance.gameObject);
-                    //Plugin.Logger.LogInfo($"Overlay name: {__instance.overlay.name}");
+                    Plugin.Logger.LogInfo($"Button made!");
                     GameObject newButton = MiscUtilities.createUIElement(__instance.transform.parent, "AchievementButton", AssetLoader.LoadEmbeddedSprite("images.Achievements.star.png"), new Vector2(-340f, 480f), 1.5f);
+                    newButton.AddComponent<AchievementButtton>();
                     //AdaptiveButton newAdaptiveButton = newButton.AddComponent<AdaptiveButton>();
                     //newAdaptiveButton.action = AdaptiveButton.MenuAction.Settings;
                     //newAdaptiveButton.overlay = __instance.overlay;
