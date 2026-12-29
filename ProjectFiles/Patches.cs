@@ -252,34 +252,34 @@ namespace CULimbGrafting
                 //Plugin.Logger.LogInfo($"Insulation after: {__result}");
             }
 
-            private class TakeANapState
-            {
-                public Item hand1Item;
-                public Item hand2Item;
-            }
-
-            [HarmonyPatch(nameof(Body.TakeANap))]
-            [HarmonyPrefix]
-            static void TakeANapPrefix(Body __instance, out TakeANapState __state)
-            {
-                __state = new TakeANapState();
-                __state.hand1Item = __instance.GetItem(0);
-                __state.hand2Item = __instance.GetItem(1);
-            }
-            
-            [HarmonyPatch(nameof(Body.TakeANap))]
-            [HarmonyPostfix]
-            static void TakeANapPostfix(Body __instance, TakeANapState __state)
-            {
-                if (__instance.limbs[5].GetStatus<LimbCharStatus>().limbCharType == 3 && __state.hand1Item)
-                {
-                    __instance.PickUpItem(__state.hand1Item, 0, true);
-                }
-                if (__instance.limbs[8].GetStatus<LimbCharStatus>().limbCharType == 3 && __state.hand2Item)
-                {
-                    __instance.PickUpItem(__state.hand2Item, 1, true);
-                }
-            }
+            //private class TakeANapState
+            //{
+            //    public Item hand1Item;
+            //    public Item hand2Item;
+            //}
+            //
+            //[HarmonyPatch(nameof(Body.TakeANap))]
+            //[HarmonyPrefix]
+            //static void TakeANapPrefix(Body __instance, out TakeANapState __state)
+            //{
+            //    __state = new TakeANapState();
+            //    __state.hand1Item = __instance.GetItem(0);
+            //    __state.hand2Item = __instance.GetItem(1);
+            //}
+            //
+            //[HarmonyPatch(nameof(Body.TakeANap))]
+            //[HarmonyPostfix]
+            //static void TakeANapPostfix(Body __instance, TakeANapState __state)
+            //{
+            //    if (__instance.limbs[5].GetStatus<LimbCharStatus>().limbCharType == 3 && __state.hand1Item)
+            //    {
+            //        __instance.PickUpItem(__state.hand1Item, 0, true);
+            //    }
+            //    if (__instance.limbs[8].GetStatus<LimbCharStatus>().limbCharType == 3 && __state.hand2Item)
+            //    {
+            //        __instance.PickUpItem(__state.hand2Item, 1, true);
+            //    }
+            //}
         }
 
         [HarmonyPatch(typeof(Limb))]
@@ -370,12 +370,9 @@ namespace CULimbGrafting
             [HarmonyPrefix]
             static bool BreakBonePrefix(Limb __instance)
             {
-                if (__instance.GetStatus<LimbCharStatus>().limbCharType == 3)
+                if (__instance.GetStatus<LimbCharStatus>().limbCharType == 3 && UnityEngine.Random.Range(0f, 1f) > 0.5)
                 {
-                    if (UnityEngine.Random.Range(0f, 1f) > 0.5)
-                    {
-                        return false;
-                    }
+                    return false;
                 }
                 return true;
             }
@@ -545,21 +542,44 @@ namespace CULimbGrafting
             }
         }
 
-        [HarmonyPatch(typeof(InventorySlot))]
-        internal static class InventorySlotPatches
-        {
+        //[HarmonyPatch(typeof(Openable))]
+        //internal static class OpenablePatches
+        //{
+        //    [HarmonyPatch(nameof(Openable.OnUse))]
+        //    [HarmonyPrefix]
+        //    static bool OnUsePrefix(Openable __instance)
+        //    {
+        //        //MiscUtilities.printComponents(__instance.gameObject);
+        //        //List<ValueTuple<string, ItemInfo>> itemInfos = ItemLootPool.AllItemsFromPool("drug");
+        //        //for (int i = 0; i < itemInfos.Count; i++)
+        //        //{
+        //        //    Plugin.Logger.LogInfo($"Item {i}: {itemInfos[i].Item1}"); 
+        //        //}
+        //        //BuildingEntity building = __instance.GetComponent<BuildingEntity>();
+        //        //for (int i = 0; i < building.itemCategoriesToAdd.Length; i++)
+        //        //{
+        //        //    Plugin.Logger.LogInfo($"Item Category {i}: {building.itemCategoriesToAdd[i]}");
+        //        //}
+        //        __instance.GetComponent<BuildingEntity>().health = 0f;
+        //        return false;
+        //    }
+        //}
 
-            [HarmonyPatch(nameof(InventorySlot.Update))]
-            [HarmonyPrefix]
-            static bool UpdatePrefix(InventorySlot __instance)
-            {
-                if (__instance.isHand && !__instance.body.conscious && __instance.limb.GetStatus<LimbCharStatus>().limbCharType == 3)
-                {
-                    return false;
-                }
-                return true;
-            }
-        }
+        //[HarmonyPatch(typeof(InventorySlot))]
+        //internal static class InventorySlotPatches
+        //{
+        //
+        //    [HarmonyPatch(nameof(InventorySlot.Update))]
+        //    [HarmonyPrefix]
+        //    static bool UpdatePrefix(InventorySlot __instance)
+        //    {
+        //        if (__instance.isHand && !__instance.body.conscious && __instance.limb.GetStatus<LimbCharStatus>().limbCharType == 3)
+        //        {
+        //            return false;
+        //        }
+        //        return true;
+        //    }
+        //}
 
         [HarmonyPatch(typeof(CorpseScript))]
         internal static class CorpseScriptPatches
@@ -656,6 +676,51 @@ namespace CULimbGrafting
 
                 __instance.build.itemsDropOnDestroy[arrayLength] = limbDrop1;
                 __instance.build.itemsDropOnDestroy[arrayLength + 1] = limbDrop2;
+            }
+
+            [HarmonyPatch(nameof(TraderScript.GenerateInventory))]
+            [HarmonyPostfix]
+            static void GenerateInventoryPostfix(TraderScript __instance)
+            {
+                if (__instance.character == 2)
+                {
+                    int numLimbs = 0;
+                    if (UnityEngine.Random.Range(0f, 1f) < 0.3f)
+                    {
+                        numLimbs++;
+                    }
+                    if (UnityEngine.Random.Range(0f, 1f) < 0.15f)
+                    {
+                        numLimbs++;
+                    }
+
+                    if (numLimbs > 0)
+                    {
+                        for (int i = 0; i < numLimbs; i++)
+                        {
+                            float prefRandom = UnityEngine.Random.Range(0f, 1f);
+                            TraderScript.TraderItemPreference pref = TraderScript.TraderItemPreference.WantsTrade;
+                            if (prefRandom > 0.66f)
+                            {
+                                pref = TraderScript.TraderItemPreference.Indifferent;
+                            }
+                            else if (prefRandom > 0.33f)
+                            {
+                                pref = TraderScript.TraderItemPreference.WantsKeep;
+                            }
+
+                            ValueTuple<string, ItemInfo> itemTuple = ItemLootPool.RandomFromPool("limb");
+                            __instance.items.Add(new TraderItem
+                            {
+                                preference = pref,
+                                id = itemTuple.Item1,
+                                bought = false,
+                                value = itemTuple.Item2.DefaultValue()
+                            });
+                        }
+                        __instance.items = __instance.items.OrderBy<TraderItem, int>((TraderItem x) => (int)x.preference).ToList<TraderItem>();
+                    }
+                }
             }
         }
 

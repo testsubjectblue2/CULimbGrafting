@@ -180,6 +180,7 @@ namespace CULimbGrafting
                     weight = 0.3f,
                     scaleWeightWithCondition = true,
                     destroyAtZeroCondition = false,
+                    combineable = true,
                     usableOnLimb = true,
                     capacity = 100f,
                     value = 1,
@@ -208,9 +209,9 @@ namespace CULimbGrafting
                 {
                     fullName = "Healthy SAW-01 Limb",
                     description = "A severed limb from a SAW-01 subject. Amputated recently, necrosis hasn't had time to set in. Could be safely reattached if done quickly.",
-                    category = "custom",
+                    category = "limb",
                     weight = 2.0f,
-                    value = 8,
+                    value = 10,
                     tags = "cangetwet",
                     decayMinutes = 10f,
                     CustomData =
@@ -231,9 +232,9 @@ namespace CULimbGrafting
                 {
                     fullName = "Decayed SAW-01 Limb",
                     description = "A severed limb from a SAW-01 subject. Heavily decayed and unusable without large amounts of anti-necrotics.",
-                    category = "custom",
+                    category = "limb",
                     weight = 2.0f,
-                    value = 2,
+                    value = 3,
                     tags = "cangetwet",
                     decayMinutes = 30f,
                     CustomData =
@@ -254,9 +255,9 @@ namespace CULimbGrafting
                 {
                     fullName = "Healthy SAW-03 Limb",
                     description = "A severed limb from a SAW-03 subject. Amputated recently, necrosis hasn't had time to set in. Could be safely reattached if done quickly.",
-                    category = "custom",
+                    category = "limb",
                     weight = 2.0f,
-                    value = 8,
+                    value = 10,
                     tags = "cangetwet",
                     decayMinutes = 10f,
                     CustomData =
@@ -277,9 +278,9 @@ namespace CULimbGrafting
                 {
                     fullName = "Decayed SAW-03 Limb",
                     description = "A severed limb from a SAW-03 subject. Heavily decayed and unusable without large amounts of anti-necrotics.",
-                    category = "custom",
+                    category = "limb",
                     weight = 2.0f,
-                    value = 2,
+                    value = 3,
                     tags = "cangetwet",
                     decayMinutes = 30f,
                     CustomData =
@@ -300,9 +301,9 @@ namespace CULimbGrafting
                 {
                     fullName = "Healthy SAW-12 Limb",
                     description = "A severed limb from a SAW-12 subject. Amputated recently, necrosis hasn't had time to set in. Could be safely reattached if done quickly.",
-                    category = "custom",
+                    category = "limb",
                     weight = 2.0f,
-                    value = 8,
+                    value = 10,
                     tags = "cangetwet",
                     decayMinutes = 10f,
                     CustomData =
@@ -323,9 +324,9 @@ namespace CULimbGrafting
                 {
                     fullName = "Decayed SAW-12 Limb",
                     description = "A severed limb from a SAW-12 subject. Heavily decayed and unusable without large amounts of anti-necrotics.",
-                    category = "custom",
+                    category = "limb",
                     weight = 2.0f,
-                    value = 2,
+                    value = 3,
                     tags = "cangetwet",
                     decayMinutes = 30f,
                     CustomData =
@@ -346,9 +347,9 @@ namespace CULimbGrafting
                 {
                     fullName = "Healthy SAW-2 Limb",
                     description = "A severed limb from a SAW-2 subject. Amputated recently, necrosis hasn't had time to set in. Could be safely reattached if done quickly.",
-                    category = "custom",
+                    category = "limb",
                     weight = 2.0f,
-                    value = 8,
+                    value = 12,
                     tags = "cangetwet",
                     decayMinutes = 10f,
                     CustomData =
@@ -369,9 +370,9 @@ namespace CULimbGrafting
                 {
                     fullName = "Decayed SAW-2 Limb",
                     description = "A severed limb from a SAW-2 subject. Heavily decayed and unusable without large amounts of anti-necrotics.",
-                    category = "custom",
+                    category = "limb",
                     weight = 2.0f,
-                    value = 2,
+                    value = 3,
                     tags = "cangetwet",
                     decayMinutes = 30f,
                     CustomData =

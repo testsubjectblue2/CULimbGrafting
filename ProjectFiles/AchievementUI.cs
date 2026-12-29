@@ -5,7 +5,7 @@ public class AchievementButtton : MonoBehaviour
 {
     public void Update()
     {
-        Plugin.Logger.LogInfo($"Button updated!");
+        //Plugin.Logger.LogInfo($"Button updated!");
 
     }
 }
