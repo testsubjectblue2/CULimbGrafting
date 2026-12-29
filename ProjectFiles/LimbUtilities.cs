@@ -174,7 +174,7 @@ namespace CULimbGrafting
             limbCharStatus.bonusMobility = 0f;
             if (limb.body.charType == 1 && limbIsLeg(limb))
             {
-                limbCharStatus.bonusEncumberance = 0.166666f;
+                limbCharStatus.bonusEncumberance = 0.08333333f;
             }
             else
             {

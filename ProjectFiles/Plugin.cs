@@ -42,15 +42,12 @@ namespace CULimbGrafting
             _harmony.PatchAll();
             Logger.LogInfo($"Plugin {ModName} is loaded!");
 
-            //Liquids.Registry["water"].color = Color.red;
             initializeLookupTables();
 
             registerLiquids();
             registerItems();
             registerLimbIcons();
             registerKeybinds();
-
-            //CUCoreUtils.awaitMainMenu(1f);
         }
 
         private void initializeLookupTables()

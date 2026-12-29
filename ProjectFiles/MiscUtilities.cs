@@ -136,20 +136,6 @@ namespace CULimbGrafting
                 for (int j = 0; j < gameObject.GetComponentCount(); j++)
                 {
                     Plugin.Logger.LogInfo($"    Compnent {j}: {gameObject.GetComponentAtIndex(j).GetType()}");
-                    //if (gameObject.GetComponentAtIndex(j).GetType() == typeof(RectTransform))
-                    //{
-                    //    RectTransform transform = gameObject.GetComponentAtIndex(j).GetComponent<RectTransform>();
-                    //    Plugin.Logger.LogInfo($"        anchoredPosition: {transform.anchoredPosition}");
-                    //    Plugin.Logger.LogInfo($"        anchoredPosition3D: {transform.anchoredPosition3D}");
-                    //    Plugin.Logger.LogInfo($"        anchorMax: {transform.anchorMax}");
-                    //    Plugin.Logger.LogInfo($"        anchorMin: {transform.anchorMin}");
-                    //    Plugin.Logger.LogInfo($"        drivenByObject: {transform.drivenByObject}");
-                    //    Plugin.Logger.LogInfo($"        offsetMax: {transform.offsetMax}");
-                    //    Plugin.Logger.LogInfo($"        offsetMin: {transform.offsetMin}");
-                    //    Plugin.Logger.LogInfo($"        pivot: {transform.pivot}");
-                    //    Plugin.Logger.LogInfo($"        rect: {transform.rect}");
-                    //    Plugin.Logger.LogInfo($"        sizeDelta: {transform.sizeDelta}");
-                    //}
                 }
             }
         }
@@ -160,20 +146,6 @@ namespace CULimbGrafting
             for (int j = 0; j < gameObject.GetComponentCount(); j++)
             {
                 Plugin.Logger.LogInfo($"    Compnent {j}: {gameObject.GetComponentAtIndex(j).GetType()}");
-                //if (gameObject.GetComponentAtIndex(j).GetType() == typeof(RectTransform))
-                //{
-                //    RectTransform transform = gameObject.GetComponentAtIndex(j).GetComponent<RectTransform>();
-                //    Plugin.Logger.LogInfo($"        anchoredPosition: {transform.anchoredPosition}");
-                //    Plugin.Logger.LogInfo($"        anchoredPosition3D: {transform.anchoredPosition3D}");
-                //    Plugin.Logger.LogInfo($"        anchorMax: {transform.anchorMax}");
-                //    Plugin.Logger.LogInfo($"        anchorMin: {transform.anchorMin}");
-                //    Plugin.Logger.LogInfo($"        drivenByObject: {transform.drivenByObject}");
-                //    Plugin.Logger.LogInfo($"        offsetMax: {transform.offsetMax}");
-                //    Plugin.Logger.LogInfo($"        offsetMin: {transform.offsetMin}");
-                //    Plugin.Logger.LogInfo($"        pivot: {transform.pivot}");
-                //    Plugin.Logger.LogInfo($"        rect: {transform.rect}");
-                //    Plugin.Logger.LogInfo($"        sizeDelta: {transform.sizeDelta}");
-                //}
             }
         }
     }

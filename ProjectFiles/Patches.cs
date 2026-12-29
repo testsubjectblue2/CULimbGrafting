@@ -33,7 +33,7 @@ namespace CULimbGrafting
         {
             [HarmonyPatch(nameof(Item.Update))]
             [HarmonyPrefix]
-            static bool ModCustomItemUpdate(Item __instance)
+            static bool UpdatePrefix(Item __instance)
             {
                 float isDecayed = ItemRegistry.GetCustomData(__instance, "isDecayed", 100f);
                 if (isDecayed == 0 && __instance.condition <= 0f)
@@ -143,7 +143,6 @@ namespace CULimbGrafting
                     //}
                 }
 
-                //Not sure if I should include this.
                 //if (__instance.happiness > maxMood)
                 //{
                 //    __instance.happiness = maxMood;
@@ -165,16 +164,11 @@ namespace CULimbGrafting
                     __instance.bloodVolume = bloodStatuts.prevBloodVolume + ((__instance.bloodVolume - bloodStatuts.prevBloodVolume) / __instance.bloodScale);
                     bloodStatuts.prevBloodVolume = __instance.bloodVolume;
                 }
-                //Plugin.bullshit.transform.SetParent(PlayerCamera.main.body.limbs[0].transform);
-                //Plugin.Logger.LogInfo($"Bullshit posBase: {Plugin.bullshit.transform.position}");
-                //Plugin.bullshit.SetPosition(0, __instance.limbs[0].transform.position);
-                //Plugin.bullshit.SetPosition(1, __instance.limbs[14].transform.position);
             }
             [HarmonyPatch(nameof(Body.Awake))]
             [HarmonyPostfix]
             static void AwakePostfix(Body __instance)
             {
-                //Plugin.Logger.LogInfo($"Insulation for character {__instance.charType}: {__instance.GetTotalInsulation()}");
                 int limbIDs = 0;
                 foreach (Limb limb in __instance.limbs)
                 {
@@ -186,21 +180,6 @@ namespace CULimbGrafting
                 BodyBloodStatus bloodStatuts = __instance.GetStatus<BodyBloodStatus>();
                 bloodStatuts.prevBloodVolume = 100f;
                 bloodStatuts.bloodScaleBase = __instance.bloodScale;
-
-                //GameObject gameObject = (GameObject)UnityEngine.Object.Instantiate(Resources.Load("Special/PickupLine"), Vector2.zero, Quaternion.identity);
-                //Plugin.bullshit = MiscUtilities.createLineRenderer(null, "bloodVesselLine", new Color(0f, 0f, 1f), new Vector3(-10f, 0f, 0f), new Vector3(10f, 0f, 0f));
-                //Plugin.Logger.LogInfo($"Bullshit posBase: {Plugin.bullshit.transform.position}");
-                //Plugin.bullshit.transform.SetParent(PlayerCamera.main.body.limbs[0].transform);
-                //Vector2 startsPos = new Vector2(-173.56f, 250.00f);
-                //Vector2 endsPos = new Vector2(-115.00f, 250.00f);
-                //for (int i = 0; i < 5; i++)
-                //{
-                //    MiscUtilities.createLineRenderer(null, "bloodVesselLine", new Color(0f, 0f, 1f), new Vector3(startsPos.x, startsPos.y, 1f), new Vector3(endsPos.x, endsPos.y, 1f));
-                //    //Minigame.game.spawnedMiniGame.
-                //    //this.bloodVesselEnds[i].GetComponent<CanvasRenderer>()
-                //    startsPos.y -= 100;
-                //    endsPos.y -= 100;
-                //}
             }
 
             [HarmonyPatch(nameof(Body.HandlePeriodicChecks))]
@@ -215,10 +194,8 @@ namespace CULimbGrafting
             {
                 if (__state > 0.5f)
                 {
-                    //Plugin.Logger.LogInfo($"Bonus movement before: {__instance.bonusMovement}");
                     foreach (Limb limb in __instance.limbs)
                     {
-                        //float encumberancePre = __instance.maxEncumberance;
                         if (!limb.dismembered && !limb.prostheticInfo.hasProsthetic)
                         {
                             LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
@@ -228,7 +205,6 @@ namespace CULimbGrafting
                         }
                     }
                     __instance.overEncumberance = Mathf.Clamp01(__instance.totalEncumberance / __instance.maxEncumberance - 1f);
-                    //Plugin.Logger.LogInfo($"Bonus movement after: {__instance.bonusMovement}");
                 }
             }
 
@@ -236,7 +212,6 @@ namespace CULimbGrafting
             [HarmonyPostfix]
             private static void GetTotalInsulationPostfix(Body __instance, ref float __result)
             {
-                //Plugin.Logger.LogInfo($"Insulation before: {__result}");
                 if (__instance.charType == 2)
                 {
                     __result += 0.5f;
@@ -249,7 +224,6 @@ namespace CULimbGrafting
                         __result += limbCharStatus.insulation;
                     }
                 }
-                //Plugin.Logger.LogInfo($"Insulation after: {__result}");
             }
 
             //private class TakeANapState
@@ -381,12 +355,9 @@ namespace CULimbGrafting
             [HarmonyPrefix]
             static bool DislocatePrefix(Limb __instance)
             {
-                if (__instance.GetStatus<LimbCharStatus>().limbCharType == 3)
+                if (__instance.GetStatus<LimbCharStatus>().limbCharType == 3 && UnityEngine.Random.Range(0f, 1f) > 0.5)
                 {
-                    if (UnityEngine.Random.Range(0f, 1f) > 0.5)
-                    {
-                        return false;
-                    }
+                    return false;
                 }
                 return true;
             }
@@ -436,7 +407,7 @@ namespace CULimbGrafting
                 LimbCharStatus limbCharStatus = __instance.GetStatus<LimbCharStatus>();
                 if (!__instance.prostheticInfo.hasProsthetic && limbCharStatus.limbCharType == -1)
                 {
-                    limbCharStatus.limbCharType = __instance.body.charType;
+                    LimbUtilities.limbApplyCharacterStats(__instance, __instance.body.charType);
                 }
             }
 
@@ -445,7 +416,7 @@ namespace CULimbGrafting
             static void ApplyProstheticValuesPostfix(Limb __instance, Limb.ProstheticInfo prosthetic)
             {
                 //Placeholder limb type for now. May change in the future.
-                __instance.GetStatus<LimbCharStatus>().limbCharType = -1;
+                LimbUtilities.limbApplyCharacterStats(__instance, -1);
             }
 
             [HarmonyPatch(nameof(Limb.Dismember))]
@@ -455,9 +426,7 @@ namespace CULimbGrafting
                 foreach (Limb limb in TourniquetScript.GetLowerLimbs(__instance, null))
                 {
                     LimbUtilities.limbRemoveNecrosis(limb);
-                    LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
-                    limbCharStatus.limbCharType = -1;
-                    limb.GetComponent<SpriteRenderer>().sprite = LimbUtilities.charLimbSpriteLookup[limb.body.charType][limbCharStatus.id];
+                    LimbUtilities.limbApplyCharacterStats(limb, -1);
                 }
             }
 
@@ -549,17 +518,6 @@ namespace CULimbGrafting
         //    [HarmonyPrefix]
         //    static bool OnUsePrefix(Openable __instance)
         //    {
-        //        //MiscUtilities.printComponents(__instance.gameObject);
-        //        //List<ValueTuple<string, ItemInfo>> itemInfos = ItemLootPool.AllItemsFromPool("drug");
-        //        //for (int i = 0; i < itemInfos.Count; i++)
-        //        //{
-        //        //    Plugin.Logger.LogInfo($"Item {i}: {itemInfos[i].Item1}"); 
-        //        //}
-        //        //BuildingEntity building = __instance.GetComponent<BuildingEntity>();
-        //        //for (int i = 0; i < building.itemCategoriesToAdd.Length; i++)
-        //        //{
-        //        //    Plugin.Logger.LogInfo($"Item Category {i}: {building.itemCategoriesToAdd[i]}");
-        //        //}
         //        __instance.GetComponent<BuildingEntity>().health = 0f;
         //        return false;
         //    }
@@ -724,119 +682,21 @@ namespace CULimbGrafting
             }
         }
 
-        static AdaptiveButton newButton;
-        static bool createdNew = false;
-
-        [HarmonyPatch(typeof(AdaptiveButton))]
-        internal static class AdaptiveButtonPatches
-        {
-            [HarmonyPatch(nameof(AdaptiveButton.Start))]
-            [HarmonyPostfix]
-            static void StartPostfix(AdaptiveButton __instance)
-            {
-                if (__instance.action == AdaptiveButton.MenuAction.Settings)
-                {
-                    //__instance.rect.anchoredPosition = new Vector2(100f, 100f);
-                    //MiscUtilities.printComponents(__instance.gameObject);
-                    Plugin.Logger.LogInfo($"Button made!");
-                    GameObject newButton = MiscUtilities.createUIElement(__instance.transform.parent, "AchievementButton", AssetLoader.LoadEmbeddedSprite("images.Achievements.star.png"), new Vector2(-340f, 480f), 1.5f);
-                    newButton.AddComponent<AchievementButtton>();
-                    //AdaptiveButton newAdaptiveButton = newButton.AddComponent<AdaptiveButton>();
-                    //newAdaptiveButton.action = AdaptiveButton.MenuAction.Settings;
-                    //newAdaptiveButton.overlay = __instance.overlay;
-                    //newAdaptiveButton.text = __instance.text;
-                    //newAdaptiveButton.overlay = UnityEngine.Object.Instantiate(__instance.overlay, newButton.transform);
-                    //newAdaptiveButton.overlay.sprite = AssetLoader.LoadEmbeddedSprite("images.Achievements.tweezers.png");
-                    //newAdaptiveButton.overlay.color = Color.red;
-                    //newAdaptiveButton.text.text = "TEST";
-                    //if (!createdNew)
-                    //{
-                    //    Plugin.Logger.LogInfo($"Ah!");
-                    //    GameObject newButton = UnityEngine.Object.Instantiate(__instance.gameObject, __instance.transform.parent);
-                    //    createdNew = true;
-                    //    newButton.transform.position = newButton.transform.position - new Vector3(100f, 100f, 0);
-                    //    newButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(100f, 100f);
-                    //    newButton.GetComponent<Image>().sprite = AssetLoader.LoadEmbeddedSprite("images.Achievements.tweezers.png");
-                    //    //newButton.GetComponent<Image>().positionWithLayout = new Vector3(100f, 100f, 0);
-                    //    newButton.GetComponent<AdaptiveButton>().overlay.sprite = AssetLoader.LoadEmbeddedSprite("images.Achievements.tweezers.png");
-                    //}
-
-                    //if (newButton == null)
-                    //{
-                    //    Plugin.Logger.LogInfo($"NULL!");
-                    //}
-                    //Plugin.Logger.LogInfo($"Ah2!");
-                    //newButton.name = "achiementsButton";
-                    //Plugin.Logger.LogInfo($"Ah3!");
-                    //newButton.rect.anchoredPosition = Vector2.zero;
-                    //Plugin.Logger.LogInfo($"Ah4!");
-                    //newButton.overlay.sprite = AssetLoader.LoadEmbeddedSprite("images.Achievements.tweezers.png");
-                    //Plugin.Logger.LogInfo($"Ah5!");
-                }
-                //Plugin.Logger.LogInfo($"--- Logging AdaptiveButton objects ---");
-                //MiscUtilities.printChildren(__instance.gameObject);
-                //if (__instance.transform.parent)
-                //{
-                //    Plugin.Logger.LogInfo($"--- Logging AdaptiveButton parent components ---");
-                //    MiscUtilities.printComponents(__instance.transform.parent.gameObject);
-                //    Plugin.Logger.LogInfo($"--- Logging AdaptiveButton parent child objects ---");
-                //    MiscUtilities.printChildren(__instance.transform.parent.gameObject);
-                //}
-                //if (__instance.transform.parent.parent)
-                //{
-                //    Plugin.Logger.LogInfo($"--- Logging AdaptiveButton parent LEVEL 2 components ---");
-                //    MiscUtilities.printComponents(__instance.transform.parent.parent.gameObject);
-                //    Plugin.Logger.LogInfo($"--- Logging AdaptiveButton parent LEVEL 2 child objects ---");
-                //    MiscUtilities.printChildren(__instance.transform.parent.parent.gameObject);
-                //}
-                //if (__instance.transform.parent.parent.parent)
-                //{
-                //    Plugin.Logger.LogInfo($"--- Logging AdaptiveButton parent LEVEL 3 components ---");
-                //    MiscUtilities.printComponents(__instance.transform.parent.parent.parent.gameObject);
-                //    Plugin.Logger.LogInfo($"--- Logging AdaptiveButton parent LEVEL 3 child objects ---");
-                //    MiscUtilities.printChildren(__instance.transform.parent.parent.parent.gameObject);
-                //}
-                //MiscUtilities.printComponents(__instance.)
-            }
-        }
-
-        //[HarmonyPatch(typeof(BuildingEntity))]
-        //internal static class BuildingEntityPatches
+        //static AdaptiveButton newButton;
+        //static bool createdNew = false;
+        //
+        //[HarmonyPatch(typeof(AdaptiveButton))]
+        //internal static class AdaptiveButtonPatches
         //{
-        //    [HarmonyPatch(nameof(BuildingEntity.CheckDamage))]
+        //    [HarmonyPatch(nameof(AdaptiveButton.Start))]
         //    [HarmonyPostfix]
-        //    static void CheckDamagePostfix(BuildingEntity __instance)
+        //    static void StartPostfix(AdaptiveButton __instance)
         //    {
-        //        if (__instance._health < 0.5f)
+        //        if (__instance.action == AdaptiveButton.MenuAction.Settings)
         //        {
-        //            Plugin.Logger.LogInfo($"--- Item Drops ---");
-        //            //foreach (ItemDrop itemDrop in __instance.itemsDropOnDestroy)
-        //            //{
-        //            //    Plugin.Logger.LogInfo($"Item Drop: id: {itemDrop.id}, chance: {itemDrop.chance}, condition: {itemDrop.conditionMin}-{itemDrop.conditionMax},");
-        //            //}
-        //            //Plugin.Logger.LogInfo($"guaranteedDropAmount: {__instance.guaranteedDropAmount}");
-        //            //Plugin.Logger.LogInfo($"itemCategoriesToAdd.Length: {__instance.itemCategoriesToAdd.Length}");
-        //            //for (int j = 0; j < __instance.guaranteedDropAmount; j++)
-        //            //{
-        //            //    List<ItemDrop> list = new List<ItemDrop>();
-        //            //    foreach (string text in ItemLootPool.pool[__instance.itemCategoriesToAdd[UnityEngine.Random.Range(0, __instance.itemCategoriesToAdd.Length)]])
-        //            //    {
-        //            //        list.Add(new ItemDrop
-        //            //        {
-        //            //            id = text,
-        //            //            chance = 1f,
-        //            //            conditionMin = 1f,
-        //            //            conditionMax = 1f
-        //            //        });
-        //            //    }
-        //            //    ItemDrop itemDrop = list[UnityEngine.Random.Range(0, list.Count)];
-        //            //    Plugin.Logger.LogInfo($"Item Drop: id: {itemDrop.id}, chance: {itemDrop.chance}, condition: {itemDrop.conditionMin}-{itemDrop.conditionMax},");
-        //            //}
-        //            for (int k = 0; k < __instance.alwaysDrop.Length; k++)
-        //            {
-        //                ItemDrop itemDrop = __instance.alwaysDrop[k];
-        //                Plugin.Logger.LogInfo($"Item Drop: id: {itemDrop.id}, chance: {itemDrop.chance}, condition: {itemDrop.conditionMin}-{itemDrop.conditionMax},");
-        //            }
+        //            Plugin.Logger.LogInfo($"Button made!");
+        //            GameObject newButton = MiscUtilities.createUIElement(__instance.transform.parent, "AchievementButton", AssetLoader.LoadEmbeddedSprite("images.Achievements.star.png"), new Vector2(-340f, 480f), 1.5f);
+        //            newButton.AddComponent<AchievementButtton>();
         //        }
         //    }
         //}
