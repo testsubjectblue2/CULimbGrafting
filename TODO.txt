@@ -1,4 +1,0 @@
-- Add Dune corpses
-* Handles the edgecase with limbs decaying while minigame is running.
-- Redo necrosis icon (again)
-- Redo Anti-Necrosis syringe
