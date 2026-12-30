@@ -60,6 +60,12 @@ namespace CULimbGrafting
             }
             if (Minigame.game.handStartedClicking)
             {
+                //Cause for some reason the sutures are ordered back-to-front in this list.
+                if (this.stage == 3)
+                {
+                    uiCasts.Reverse();
+                }
+
                 foreach (RaycastResult raycastResult in uiCasts)
                 {
                     //Grabbing the limb part

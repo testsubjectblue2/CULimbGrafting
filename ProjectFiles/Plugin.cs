@@ -171,7 +171,7 @@ namespace CULimbGrafting
                 "antinecroticsyringe",
                 new CustomItemInfo
                 {
-                    fullName = "Anti-Necrotic Syring",
+                    fullName = "Anti-Necrotic Syringe",
                     description = "A syringe containing anti-necrotic serum.",
                     category = "drug",
                     weight = 0.3f,

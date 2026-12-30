@@ -288,11 +288,13 @@ namespace CULimbGrafting
                 {
                     limbNecrosis.antiNecroticTime -= Time.deltaTime;
                     limbNecrosis.accumulatedAntiNecroticTime += Time.deltaTime;
-                    if (limbNecrosis.hasNecrosed && limbNecrosis.accumulatedAntiNecroticTime >= 300f)
+                    if (limbNecrosis.hasNecrosed && limbNecrosis.accumulatedAntiNecroticTime >= 299f)
                     {
                         LimbUtilities.limbRemoveNecrosis(__instance);
                         __instance.infected = true;
                         __instance.infectionAmount = 90f;
+                        limbNecrosis.antiNecroticTime += 300;
+                        limbNecrosis.accumulatedAntiNecroticTime = 0f;
                         __instance.disinfectionTime += limbNecrosis.antiNecroticTime;
                     }
                     if (limbNecrosis.antiNecroticTime <= 0f)
@@ -313,6 +315,10 @@ namespace CULimbGrafting
                     if (__instance.bandageSlowAmount == 0f)
                     {
                         __instance.bleedAmount = __state.bleedAmountPre;
+                    }
+                    if (__instance.bleedAmount < 0f)
+                    {
+                        __instance.bleedAmount = 0f;
                     }
 
                     if (limbNecrosis.antiNecroticTime == 0)
