@@ -50,6 +50,7 @@ namespace CULimbGrafting
             registerKeybinds();
         }
 
+        //A bit janky, but it works.
         private void initializeLookupTables()
         {
             for (int i = 0; i < 4; i++) {

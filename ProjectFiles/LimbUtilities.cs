@@ -35,11 +35,10 @@ namespace CULimbGrafting
                 {
                     limb.body.DoGoreSound();
 
-                    //Change to 12 later
-                    int requiredInt = 6;
+                    int requiredInt = 12;
                     if (limb.body.skills.INT < requiredInt)
                     {
-                        PlayerCamera.main.DoAlert(Locale.GetOther("alertprosthesisfail").Replace("<>", requiredInt.ToString()), false);
+                        PlayerCamera.main.DoAlert($"You need {requiredInt.ToString()} INT to attach a limb.", false);
                         return;
                     }
 
@@ -142,7 +141,6 @@ namespace CULimbGrafting
                 }
             }
 
-            //Wanted to use a table of function pointers. But C# made it seem like more trouble than it was worth.
             switch (charType)
             {
                 //Amputated or prosthetic
@@ -167,74 +165,51 @@ namespace CULimbGrafting
         private static void limbApplyExpieStats(Limb limb)
         {
             LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+            limbCharStatus.blank();
             limbCharStatus.limbCharType = 0;
-            limbCharStatus.armor = 0f;
-            limbCharStatus.insulation = 0f;
-            limbCharStatus.bonusStrength = 0f;
-            limbCharStatus.bonusMobility = 0f;
+
             if (limb.body.charType == 1 && limbIsLeg(limb))
             {
                 limbCharStatus.bonusEncumberance = 0.08333333f;
-            }
-            else
-            {
-                limbCharStatus.bonusEncumberance = 0f;
             }
         }
 
         private static void limbApplyMilkyStats(Limb limb)
         {
             LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+            limbCharStatus.blank();
             limbCharStatus.limbCharType = 1;
-            limbCharStatus.armor = 0f;
+
             limbCharStatus.insulation = 0.02f;
             if (limbIsArm(limb))
             {
                 limbCharStatus.bonusStrength = -0.15f;
             }
-            else
-            {
-                limbCharStatus.bonusStrength = 0f;
-            }
             if (limbIsLeg(limb))
             {
                 limbCharStatus.bonusMobility = 0.15f;
             }
-            else
-            {
-                limbCharStatus.bonusMobility = 0f;
-            }
             if (limb.body.charType != 1 && limbIsLeg(limb))
             {
                 limbCharStatus.bonusEncumberance = -0.166666f;
-            }
-            else
-            {
-                limbCharStatus.bonusEncumberance = 0f;
             }
         }
 
         private static void limbApplyDuneStats(Limb limb)
         {
             LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+            limbCharStatus.blank();
             limbCharStatus.limbCharType = 2;
+
             limbCharStatus.armor = 0.2f;
             limbCharStatus.insulation = -0.03333333f;
             if (limbIsArm(limb))
             {
                 limbCharStatus.bonusStrength = 0.5f;
             }
-            else
-            {
-                limbCharStatus.bonusStrength = 0f;
-            }
             if (limb.body.charType != 2 && limbIsLeg(limb))
             {
                 limbCharStatus.bonusMobility = -0.05f;
-            }
-            else
-            {
-                limbCharStatus.bonusMobility = 0f;
             }
             if (limbIsLeg(limb))
             {
@@ -247,27 +222,19 @@ namespace CULimbGrafting
                     limbCharStatus.bonusEncumberance = 0.166666f;
                 }
             }
-            else
-            {
-                limbCharStatus.bonusEncumberance = 0f;
-            }
         }
 
         private static void limbApplyOrangeStats(Limb limb)
         {
             LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+            limbCharStatus.blank();
             limbCharStatus.limbCharType = 3;
-            limbCharStatus.armor = 0f;
+
             limbCharStatus.insulation = 0.01f;
             if (limbIsArm(limb))
             {
                 limbCharStatus.bonusStrength = 0.15f;
             }
-            else
-            {
-                limbCharStatus.bonusStrength = 0f;
-            }
-            limbCharStatus.bonusMobility = 0f;
             if (limbIsLeg(limb))
             {
                 if (limb.body.charType == 1) {
@@ -278,21 +245,13 @@ namespace CULimbGrafting
                     limbCharStatus.bonusEncumberance = 0.08333333f;
                 }
             }
-            else
-            {
-                limbCharStatus.bonusEncumberance = 0f;
-            }
         }
 
         private static void limbApplyProstheticStats(Limb limb)
         {
             LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+            limbCharStatus.blank();
             limbCharStatus.limbCharType = -1;
-            limbCharStatus.armor = 0f;
-            limbCharStatus.insulation = 0.0f;
-            limbCharStatus.bonusStrength = 0f;
-            limbCharStatus.bonusMobility = 0f;
-            limbCharStatus.bonusEncumberance = 0f;
         }
 
         private static bool limbIsLeg(Limb limb)
@@ -302,7 +261,7 @@ namespace CULimbGrafting
 
         private static bool limbIsArm(Limb limb)
         {
-            return !limb.isLegLimb && !limb.isAbdomen && !limb.isVital;
+            return !limb.isLegLimb && !limb.isAbdomen && !limb.isVital && !limb.isHead;
         }
 
         public static void initializeOrangeLimbSprites(Sprite[] array)
@@ -337,7 +296,7 @@ namespace CULimbGrafting
             array[14] = orangeFoot;
         }
     }
-    [StatusOptions(Key = "com.testsubjectblue2.limbnecrosisstatus")]
+
     public sealed class LimbNecrosisStatus : LimbStatus
     {
         public bool hasNecrosed;
@@ -345,7 +304,7 @@ namespace CULimbGrafting
         public float antiNecroticTime;
         public float accumulatedAntiNecroticTime;
     }
-    [StatusOptions(Key = "com.testsubjectblue2.limbcharstatus")]
+
     public sealed class LimbCharStatus : LimbStatus
     {
         public int id;
@@ -355,5 +314,14 @@ namespace CULimbGrafting
         public float bonusStrength;
         public float bonusMobility;
         public float bonusEncumberance;
+        public void blank()
+        {
+            this.limbCharType = 0;
+            this.armor = 0f;
+            this.insulation = 0.0f;
+            this.bonusStrength = 0f;
+            this.bonusMobility = 0f;
+            this.bonusEncumberance = 0f;
+        }
     }
 }

@@ -165,21 +165,37 @@ namespace CULimbGrafting
                     bloodStatuts.prevBloodVolume = __instance.bloodVolume;
                 }
             }
-            [HarmonyPatch(nameof(Body.Awake))]
+            [HarmonyPatch(nameof(Body.Start))]
             [HarmonyPostfix]
-            static void AwakePostfix(Body __instance)
+            static void StartPostfix(Body __instance)
             {
-                int limbIDs = 0;
-                foreach (Limb limb in __instance.limbs)
+                //Make sure all limbs are using the correct sprite when reloading a save.
+                if (SaveSystem.loadedRun)
                 {
-                    LimbUtilities.limbApplyCharacterStats(limb, limb.body.charType, false);
-                    limb.GetStatus<LimbCharStatus>().id = limbIDs;
-                    limbIDs++;
+                    foreach (Limb limb in __instance.limbs)
+                    {
+                        if (!limb.isHead && !limb.isVital && !limb.isAbdomen)
+                        {
+                            LimbCharStatus limbCharStatus = limb.GetStatus<LimbCharStatus>();
+                            limb.GetComponent<SpriteRenderer>().sprite = LimbUtilities.charLimbSpriteLookup[limbCharStatus.limbCharType][limbCharStatus.id];
+                        }
+                    }
                 }
-
-                BodyBloodStatus bloodStatuts = __instance.GetStatus<BodyBloodStatus>();
-                bloodStatuts.prevBloodVolume = 100f;
-                bloodStatuts.bloodScaleBase = __instance.bloodScale;
+                //Initialize all limb statuses properly when starting a new game.
+                else
+                {
+                    int limbIDs = 0;
+                    foreach (Limb limb in __instance.limbs)
+                    {
+                        LimbUtilities.limbApplyCharacterStats(limb, limb.body.charType, false);
+                        limb.GetStatus<LimbCharStatus>().id = limbIDs;
+                        limbIDs++;
+                    }
+                
+                    BodyBloodStatus bloodStatuts = __instance.GetStatus<BodyBloodStatus>();
+                    bloodStatuts.prevBloodVolume = 100f;
+                    bloodStatuts.bloodScaleBase = __instance.bloodScale;
+                }
             }
 
             [HarmonyPatch(nameof(Body.HandlePeriodicChecks))]
@@ -255,6 +271,18 @@ namespace CULimbGrafting
             //    }
             //}
         }
+
+        //[HarmonyPatch(typeof(SaveSystem))]
+        //internal static class SaveSystemPatches
+        //{
+        //    [HarmonyPatch(nameof(SaveSystem.Unzip))]
+        //    [HarmonyPostfix]
+        //    private static void UnzipPostfix(SaveSystem __instance, ref string __result)
+        //    {
+        //        Plugin.Logger.LogInfo("--- Save JSON ---");
+        //        Plugin.Logger.LogInfo(__result);
+        //    }
+        //}
 
         [HarmonyPatch(typeof(Limb))]
         internal static class LimbPatches
@@ -410,6 +438,7 @@ namespace CULimbGrafting
             static void HealPostfix(Limb __instance)
             {
                 LimbUtilities.limbRemoveNecrosis(__instance);
+                __instance.GetStatus<LimbNecrosisStatus>().antiNecroticTime = 0f;
                 LimbCharStatus limbCharStatus = __instance.GetStatus<LimbCharStatus>();
                 if (!__instance.prostheticInfo.hasProsthetic && limbCharStatus.limbCharType == -1)
                 {
@@ -573,7 +602,7 @@ namespace CULimbGrafting
             [HarmonyPostfix]
             static void OnDestroyPostfix(CorpseScript __instance)
             {
-                if (!__instance.animalCorpse)
+                if (__instance.gameObject.scene.isLoaded && __instance.GetComponent<BuildingEntity>().health <= 0f && !__instance.animalCorpse)
                 {
                     int yellowFleshCount = 1;
                     if (UnityEngine.Random.Range(0f, 1f) > 0.5)
