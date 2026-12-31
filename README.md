@@ -9,10 +9,10 @@ A Casualties Unknown mod that adds the ability to obtain and attach limbs from o
 
 ## Features 
 
-# Expie Limbs
+### Expie Limbs
 - Baseline, no inherent advantages or disadvantages.
 
-# Milky Limbs
+### Milky Limbs
 **All Limbs**
 - 2% insulation bonus (per limb segment)
 **Per Leg**
@@ -22,7 +22,7 @@ A Casualties Unknown mod that adds the ability to obtain and attach limbs from o
 - -15% strength
 - The ability to use marksmen hotkeys when a gun is being used by that hand.
 
-# Dune Limbs
+### Dune Limbs
 **All Limbs**
 - 0.2 armor
 - -3.333% insulation (adds up to -50% for all dune limbs)
@@ -32,7 +32,7 @@ A Casualties Unknown mod that adds the ability to obtain and attach limbs from o
 **Per Arm**
 - 25% strength
 
-# Orange Limbs
+### Orange Limbs
 **All Limbs**
 - 1% insulation (per limb segment)
 - 50% more resistant to broken bones and dislocations
