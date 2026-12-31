@@ -9,6 +9,12 @@ A Casualties Unknown mod that adds the ability to obtain and attach limbs from o
 
 ## Features 
 
+There are currently four types of limbs, expie, milky, dune, and orange. These limbs can be obtained from breaking corpses, killing traders, buying from dune traders, and amputation. These limbs are similar in concept to prosthetic limbs and can be grafted on in place of a missing limb by completing a minigame. Grafting a limb requires 12 INT, tweezers, and a 25% durability medical suture. Limbs can also be broken down into three yellow flesh by using them in the inventory if desired.
+
+Limbs come in two varieties, healthy and decayed. When attached, healthy limbs will have 50% muscle health and a broken bone plus bleeding on the connecting segment. They will heal normally. Decayed limbs will be necrotic when attached. This means they cannot heal and will rapidly spread infection and sepsis to the rest of the body. Necrosis can also occur if a limb's infection progress reaches 100%. Necrosis can only be reversed through the use of Anti-Necrotic serum which can be found from loot and traders like most other drugs.
+
+As mentioned above, limbs have different stats and abilities depending on the sawian they came from. Below is a full list of all limb stats.
+
 ### Expie Limbs
 - Baseline, no inherent advantages or disadvantages.
 
@@ -40,6 +46,10 @@ A Casualties Unknown mod that adds the ability to obtain and attach limbs from o
 - 0.25 carry capacity
 **Per Arm**
 - 15% strength
+
+To aid with item handling between different limbs, this mod adds a hotkey to instantly switch your main hand. Bound to "V" by default and can be changed in the controls settings tab.
+
+This mod also makes max blood volume non-cosmetic. Max blood volume is decreased by having dismembered or prosthetic limbs.
 
 ## Build
 
